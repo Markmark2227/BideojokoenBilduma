@@ -1,0 +1,99 @@
+﻿<?xml version="1.0" encoding="UTF-8" ?>
+<Application xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="BideojokoenBilduma.App">
+    <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="Resources/Styles/Colors.xaml" />
+                <ResourceDictionary Source="Resources/Styles/Styles.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+
+            <!-- Atal-izenburuetarako estiloa -->
+            <Style x:Key="IzenburuEtiketa" TargetType="Label">
+                <Setter Property="FontSize" Value="18" />
+                <Setter Property="FontAttributes" Value="Bold" />
+                <Setter Property="TextColor" Value="{StaticResource TestuNagusia}" />
+            </Style>
+
+            <!-- Eremu-izenetarako estiloa (testu txikia eta grisa) -->
+            <Style x:Key="XehetasunIzena" TargetType="Label">
+                <Setter Property="FontSize" Value="12" />
+                <Setter Property="TextColor" Value="{StaticResource TestuBigarrena}" />
+                <Setter Property="VerticalOptions" Value="Center" />
+            </Style>
+
+            <!-- Eremuen balioetarako estiloa -->
+            <Style x:Key="XehetasunBalioa" TargetType="Label">
+                <Setter Property="FontSize" Value="14" />
+                <Setter Property="TextColor" Value="{StaticResource TestuNagusia}" />
+                <Setter Property="VerticalOptions" Value="Center" />
+            </Style>
+
+            <!-- Txartel handiak (xehetasunak, formularioko atalak) -->
+            <Style x:Key="Txartela" TargetType="Border">
+                <Setter Property="BackgroundColor" Value="{StaticResource Txartela}" />
+                <Setter Property="Stroke" Value="{StaticResource Ertza}" />
+                <Setter Property="StrokeThickness" Value="1" />
+                <Setter Property="StrokeShape" Value="RoundRectangle 20" />
+                <Setter Property="Padding" Value="16" />
+            </Style>
+
+            <!-- Jokoen eta garatzaileen txartelak (zerrendetan) -->
+            <Style x:Key="JokoTxartela" TargetType="Border">
+                <Setter Property="BackgroundColor" Value="{StaticResource Txartela}" />
+                <Setter Property="Stroke" Value="{StaticResource Ertza}" />
+                <Setter Property="StrokeThickness" Value="1.5" />
+                <Setter Property="StrokeShape" Value="RoundRectangle 18" />
+                <Setter Property="Padding" Value="0" />
+            </Style>
+
+            <!-- Sarrera-eremuen kutxa borobildua (Entry, Picker, DatePicker) -->
+            <Style x:Key="SarreraKutxa" TargetType="Border">
+                <Setter Property="BackgroundColor" Value="{StaticResource Txartela}" />
+                <Setter Property="Stroke" Value="{StaticResource Ertza}" />
+                <Setter Property="StrokeThickness" Value="1" />
+                <Setter Property="StrokeShape" Value="RoundRectangle 12" />
+                <Setter Property="Padding" Value="12,0" />
+            </Style>
+
+            <!-- Ezkerreko menuko nabigazio-elementuak -->
+            <Style x:Key="MenuElementua" TargetType="Border">
+                <Setter Property="BackgroundColor" Value="Transparent" />
+                <Setter Property="Stroke" Value="Transparent" />
+                <Setter Property="StrokeThickness" Value="0" />
+                <Setter Property="StrokeShape" Value="RoundRectangle 12" />
+                <Setter Property="Padding" Value="12,11" />
+            </Style>
+
+            <!-- Botoi nagusia (more koloreko hondoa) -->
+            <Style x:Key="BotoiNagusia" TargetType="Button">
+                <Setter Property="BackgroundColor" Value="{StaticResource Azentua}" />
+                <Setter Property="TextColor" Value="White" />
+                <Setter Property="CornerRadius" Value="12" />
+                <Setter Property="Padding" Value="18,8" />
+                <Setter Property="VisualStateManager.VisualStateGroups">
+                    <VisualStateGroupList>
+                        <VisualStateGroup x:Name="CommonStates">
+                            <VisualState x:Name="Normal" />
+                            <VisualState x:Name="Disabled">
+                                <VisualState.Setters>
+                                    <Setter Property="BackgroundColor" Value="{StaticResource TxartelaArgia}" />
+                                    <Setter Property="TextColor" Value="{StaticResource TestuBigarrena}" />
+                                </VisualState.Setters>
+                            </VisualState>
+                        </VisualStateGroup>
+                    </VisualStateGroupList>
+                </Setter>
+            </Style>
+
+            <!-- Bigarren mailako botoia (hondo ilun argiagoa) -->
+            <Style x:Key="BotoiBigarrena" TargetType="Button">
+                <Setter Property="BackgroundColor" Value="{StaticResource TxartelaArgia}" />
+                <Setter Property="TextColor" Value="{StaticResource TestuNagusia}" />
+                <Setter Property="CornerRadius" Value="12" />
+                <Setter Property="Padding" Value="18,8" />
+            </Style>
+        </ResourceDictionary>
+    </Application.Resources>
+</Application>

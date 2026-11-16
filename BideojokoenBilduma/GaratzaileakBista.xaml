@@ -1,0 +1,164 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="BideojokoenBilduma.GaratzaileakBista">
+
+    <Grid RowDefinitions="Auto,Auto,Auto,Auto,*" Padding="28,24,28,0" RowSpacing="14">
+
+        <!-- 0. errenkada: izenburua -->
+        <VerticalStackLayout Grid.Row="0" Spacing="0">
+            <Label Text="Garatzaileak" FontSize="30" FontAttributes="Bold"
+                   TextColor="{StaticResource TestuNagusia}" />
+            <Label Text="Aukeratu garatzaile bat bere jokoak ikusteko" FontSize="13"
+                   TextColor="{StaticResource TestuBigarrena}" />
+        </VerticalStackLayout>
+
+        <!-- 1. errenkada: garatzaileen txartelak (alboka mugitzen den zerrenda) -->
+        <CollectionView Grid.Row="1" x:Name="GaratzaileakCollectionView"
+                        HeightRequest="76" SelectionMode="Single"
+                        SelectionChanged="GaratzaileakCollectionView_SelectionChanged">
+            <CollectionView.ItemsLayout>
+                <LinearItemsLayout Orientation="Horizontal" ItemSpacing="12" />
+            </CollectionView.ItemsLayout>
+            <CollectionView.ItemTemplate>
+                <DataTemplate>
+                    <Border Style="{StaticResource JokoTxartela}" Padding="16,0">
+                        <VisualStateManager.VisualStateGroups>
+                            <VisualStateGroup x:Name="CommonStates">
+                                <VisualState x:Name="Normal" />
+                                <VisualState x:Name="Selected">
+                                    <VisualState.Setters>
+                                        <Setter Property="Stroke" Value="{StaticResource Azentua}" />
+                                        <Setter Property="StrokeThickness" Value="2.5" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                            </VisualStateGroup>
+                        </VisualStateManager.VisualStateGroups>
+
+                        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12" VerticalOptions="Center">
+                            <!-- Avatarra: izenaren lehen letra -->
+                            <Border WidthRequest="42" HeightRequest="42" Padding="0" StrokeThickness="0"
+                                    StrokeShape="RoundRectangle 21" BackgroundColor="{StaticResource Azentua}">
+                                <Label Text="{Binding Hasierakoa}" FontSize="18" FontAttributes="Bold"
+                                       TextColor="White" HorizontalOptions="Center" VerticalOptions="Center" />
+                            </Border>
+                            <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="1">
+                                <Label Text="{Binding Izena}" FontAttributes="Bold" FontSize="15"
+                                       TextColor="{StaticResource TestuNagusia}" />
+                                <Label Text="{Binding Herrialdea}" FontSize="12"
+                                       TextColor="{StaticResource TestuBigarrena}" />
+                            </VerticalStackLayout>
+                        </Grid>
+                    </Border>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+
+        <!-- 2. errenkada: aukeratutako garatzailearen xehetasunak -->
+        <Border Grid.Row="2" Padding="26,22" StrokeShape="RoundRectangle 24"
+                Stroke="{StaticResource Ertza}" StrokeThickness="1">
+            <Border.Background>
+                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                    <GradientStop Color="#2B2257" Offset="0.0" />
+                    <GradientStop Color="#171A21" Offset="0.75" />
+                </LinearGradientBrush>
+            </Border.Background>
+
+            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="22">
+                <Border WidthRequest="76" HeightRequest="76" Padding="0" StrokeThickness="0"
+                        StrokeShape="RoundRectangle 22" BackgroundColor="{StaticResource Azentua}"
+                        VerticalOptions="Start">
+                    <Label x:Name="AvatarEtiketa" FontSize="34" FontAttributes="Bold" TextColor="White"
+                           HorizontalOptions="Center" VerticalOptions="Center" />
+                </Border>
+
+                <VerticalStackLayout Grid.Column="1" Spacing="10">
+                    <Label x:Name="IzenaEtiketa" FontSize="28" FontAttributes="Bold"
+                           TextColor="{StaticResource TestuNagusia}" />
+
+                    <HorizontalStackLayout Spacing="34">
+                        <VerticalStackLayout Spacing="2">
+                            <Label Text="Herrialdea" Style="{StaticResource XehetasunIzena}" />
+                            <Label x:Name="HerrialdeaEtiketa" Style="{StaticResource XehetasunBalioa}" />
+                        </VerticalStackLayout>
+                        <VerticalStackLayout Spacing="2">
+                            <Label Text="Fundazio-urtea" Style="{StaticResource XehetasunIzena}" />
+                            <Label x:Name="UrteaEtiketa" Style="{StaticResource XehetasunBalioa}" />
+                        </VerticalStackLayout>
+                        <VerticalStackLayout Spacing="2">
+                            <Label Text="Jokoak" Style="{StaticResource XehetasunIzena}" />
+                            <Label x:Name="JokoKopuruaEtiketa" Style="{StaticResource XehetasunBalioa}" />
+                        </VerticalStackLayout>
+                    </HorizontalStackLayout>
+
+                    <VerticalStackLayout Spacing="2">
+                        <Label Text="Webgunea" Style="{StaticResource XehetasunIzena}" />
+                        <!-- Klik eginda nabigatzailean irekitzen da -->
+                        <Label x:Name="WebguneaEtiketa" Style="{StaticResource XehetasunBalioa}"
+                               TextColor="{StaticResource Azentua}" LineBreakMode="TailTruncation">
+                            <Label.GestureRecognizers>
+                                <TapGestureRecognizer Tapped="Webgunea_Klik" />
+                            </Label.GestureRecognizers>
+                        </Label>
+                    </VerticalStackLayout>
+                </VerticalStackLayout>
+            </Grid>
+        </Border>
+
+        <!-- 3. errenkada: atalaren izenburua -->
+        <HorizontalStackLayout Grid.Row="3" Spacing="12">
+            <Label Text="Garatutako jokoak" Style="{StaticResource IzenburuEtiketa}" VerticalOptions="Center" />
+            <Label Text="klik bikoitza: jokoa ireki" FontSize="12" VerticalOptions="Center"
+                   TextColor="{StaticResource TestuBigarrena}" />
+        </HorizontalStackLayout>
+
+        <!-- 4. errenkada: konpainia horrek garatutako jokoak -->
+        <CollectionView Grid.Row="4" x:Name="JokoakCollectionView"
+                        SelectionMode="None"
+                        SizeChanged="JokoakCollectionView_SizeChanged">
+            <CollectionView.ItemsLayout>
+                <GridItemsLayout Orientation="Vertical" Span="3"
+                                 HorizontalItemSpacing="16" VerticalItemSpacing="16" />
+            </CollectionView.ItemsLayout>
+
+            <CollectionView.EmptyView>
+                <Label Text="Garatzaile honek ez du jokorik" HorizontalOptions="Center" Margin="0,30"
+                       TextColor="{StaticResource TestuBigarrena}" />
+            </CollectionView.EmptyView>
+
+            <CollectionView.ItemTemplate>
+                <DataTemplate>
+                    <Border Style="{StaticResource JokoTxartela}">
+                        <!-- Klik bikoitza detektatzeko keinu-ezagutzailea -->
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer NumberOfTapsRequired="2" Tapped="Jokoa_KlikBikoitza" />
+                        </Border.GestureRecognizers>
+
+                        <Grid RowDefinitions="220,Auto">
+                            <Image Source="{Binding Azala}" Aspect="AspectFill"
+                                   BackgroundColor="{StaticResource TxartelaArgia}" />
+
+                            <Border HorizontalOptions="End" VerticalOptions="Start" Margin="10"
+                                    Padding="9,4" StrokeThickness="0" StrokeShape="RoundRectangle 10"
+                                    BackgroundColor="{Binding PuntuazioKolorea}">
+                                <Label Text="{Binding PuntuazioTestua}"
+                                       TextColor="Black" FontAttributes="Bold" FontSize="13" />
+                            </Border>
+
+                            <Grid Grid.Row="1" Padding="14,10,14,12" ColumnDefinitions="*,Auto"
+                                  RowDefinitions="Auto,Auto" ColumnSpacing="8">
+                                <Label Grid.ColumnSpan="2" Text="{Binding Izena}" FontAttributes="Bold" FontSize="15"
+                                       TextColor="{StaticResource TestuNagusia}"
+                                       MaxLines="1" LineBreakMode="TailTruncation" />
+                                <Label Grid.Row="1" Text="{Binding Azpititulua}" FontSize="12"
+                                       TextColor="{StaticResource TestuBigarrena}" />
+                                <Label Grid.Row="1" Grid.Column="1" Text="{Binding PrezioTestua}" FontSize="12"
+                                       FontAttributes="Bold" TextColor="{StaticResource Azentua}" />
+                            </Grid>
+                        </Grid>
+                    </Border>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+    </Grid>
+</ContentView>

@@ -1,0 +1,103 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:local="clr-namespace:BideojokoenBilduma"
+             x:Class="BideojokoenBilduma.OrriNagusia"
+             Title="Bideojokoen Bilduma"
+             SizeChanged="Orria_SizeChanged">
+
+    <Grid ColumnDefinitions="Auto,*">
+
+        <!-- ===== EZKERREKO MENUA (Steam / Epic Games estilokoa) ===== -->
+        <Border x:Name="AlboMenua" Grid.Column="0" WidthRequest="250"
+                BackgroundColor="{StaticResource AlboMenua}"
+                StrokeShape="Rectangle" StrokeThickness="0" Padding="0">
+            <Grid RowDefinitions="Auto,Auto,Auto,*,Auto" Padding="14,22,14,16" RowSpacing="6">
+
+                <!-- 0. errenkada: logotipoa -->
+                <Grid Grid.Row="0" ColumnDefinitions="Auto,*" ColumnSpacing="12" Margin="2,0,0,22">
+                    <Border WidthRequest="42" HeightRequest="42" Padding="0" StrokeThickness="0"
+                            StrokeShape="RoundRectangle 13" BackgroundColor="{StaticResource Azentua}">
+                        <Label Text="B" FontSize="22" FontAttributes="Bold" TextColor="White"
+                               HorizontalOptions="Center" VerticalOptions="Center" />
+                    </Border>
+                    <VerticalStackLayout x:Name="LogoTestua" Grid.Column="1" VerticalOptions="Center" Spacing="0">
+                        <Label Text="BILDUMA" FontSize="16" FontAttributes="Bold" CharacterSpacing="2"
+                               TextColor="{StaticResource TestuNagusia}" />
+                        <Label Text="Bideojokoak" FontSize="11" TextColor="{StaticResource TestuBigarrena}" />
+                    </VerticalStackLayout>
+                </Grid>
+
+                <!-- 1. errenkada: nabigazio-elementuak -->
+                <VerticalStackLayout Grid.Row="1" Spacing="4">
+
+                    <Border x:Name="MenuBideojokoak" Style="{StaticResource MenuElementua}">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Tapped="MenuBideojokoak_Tapped" />
+                        </Border.GestureRecognizers>
+                        <Grid ColumnDefinitions="30,*">
+                            <Label Text="🎮" FontSize="18" HorizontalOptions="Center" VerticalOptions="Center" />
+                            <Label Grid.Column="1" Text="Bideojokoak" FontSize="14" VerticalOptions="Center" />
+                        </Grid>
+                    </Border>
+
+                    <Border x:Name="MenuLaster" Style="{StaticResource MenuElementua}">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Tapped="MenuLaster_Tapped" />
+                        </Border.GestureRecognizers>
+                        <Grid ColumnDefinitions="30,*">
+                            <Label Text="⏳" FontSize="18" HorizontalOptions="Center" VerticalOptions="Center" />
+                            <Label Grid.Column="1" Text="Laster..." FontSize="14" VerticalOptions="Center" />
+                        </Grid>
+                    </Border>
+
+                    <Border x:Name="MenuGaratzaileak" Style="{StaticResource MenuElementua}">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Tapped="MenuGaratzaileak_Tapped" />
+                        </Border.GestureRecognizers>
+                        <Grid ColumnDefinitions="30,*">
+                            <Label Text="🏢" FontSize="18" HorizontalOptions="Center" VerticalOptions="Center" />
+                            <Label Grid.Column="1" Text="Garatzaileak" FontSize="14" VerticalOptions="Center" />
+                        </Grid>
+                    </Border>
+
+                    <Border x:Name="MenuJokoBerria" Style="{StaticResource MenuElementua}">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Tapped="MenuJokoBerria_Tapped" />
+                        </Border.GestureRecognizers>
+                        <Grid ColumnDefinitions="30,*">
+                            <Label Text="➕" FontSize="18" HorizontalOptions="Center" VerticalOptions="Center" />
+                            <Label Grid.Column="1" Text="Joko berria" FontSize="14" VerticalOptions="Center" />
+                        </Grid>
+                    </Border>
+                </VerticalStackLayout>
+
+                <!-- 2. errenkada: generoen atalaren izenburua -->
+                <Label x:Name="GeneroakTitulua" Grid.Row="2" Text="GENEROAK" FontSize="11"
+                       FontAttributes="Bold" CharacterSpacing="1.5" Margin="14,22,0,4"
+                       TextColor="{StaticResource TestuBigarrena}" />
+
+                <!-- 3. errenkada: generoen zerrenda (kodetik sortzen da) -->
+                <ScrollView x:Name="GeneroenScroll" Grid.Row="3">
+                    <VerticalStackLayout x:Name="GeneroenLayout" Spacing="2" />
+                </ScrollView>
+
+                <!-- 4. errenkada: oina -->
+                <Label x:Name="JokoKopuruaEtiketa" Grid.Row="4" FontSize="11" Margin="14,10,0,0"
+                       TextColor="{StaticResource TestuBigarrena}" />
+            </Grid>
+        </Border>
+
+        <!-- Menuaren eta edukiaren arteko lerro fina -->
+        <BoxView Grid.Column="0" WidthRequest="1" HorizontalOptions="End"
+                 BackgroundColor="{StaticResource Ertza}" />
+
+        <!-- ===== EDUKIAREN EREMUA: hiru bistak elkarren gainean, bakarra ikusgai ===== -->
+        <Grid Grid.Column="1">
+            <local:BideojokoakBista x:Name="BideojokoakBista" />
+            <local:BideojokoakBista x:Name="LasterBista" LasterModua="True" IsVisible="False" />
+            <local:GaratzaileakBista x:Name="GaratzaileakBista" IsVisible="False" />
+            <local:BideojokoFormularioBista x:Name="FormularioBista" IsVisible="False" />
+        </Grid>
+    </Grid>
+</ContentPage>
