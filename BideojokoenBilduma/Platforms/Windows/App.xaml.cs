@@ -1,25 +1,25 @@
 ﻿using Microsoft.UI.Xaml;
 
-// To learn more about WinUI, the WinUI project structure,
-// and more about our project templates, see: http://aka.ms/winui-project-info.
-
 namespace BideojokoenBilduma.WinUI
 {
     /// <summary>
-    /// Provides application-specific behavior to supplement the default Application class.
+    /// Windows-eko (WinUI) aplikazio-klasea. Windows-en exekutatzen den lehen kodea da,
+    /// eta MAUI aplikazioa sortzeko MauiProgram klaseari deitzen dio.
     /// </summary>
     public partial class App : MauiWinUIApplication
     {
         /// <summary>
-        /// Initializes the singleton application object.  This is the first line of authored code
-        /// executed, and as such is the logical equivalent of main() or WinMain().
+        /// Eraikitzailea: Windows-eko aplikazio-objektua hasieratzen du (main() funtzioaren baliokidea).
         /// </summary>
         public App()
         {
             this.InitializeComponent();
         }
 
+        /// <summary>
+        /// MAUI aplikazioa sortzen du konfigurazio partekatua erabiliz.
+        /// </summary>
+        /// <returns>MauiProgram-ek eraikitako MAUI aplikazioa.</returns>
         protected override MauiApp CreateMauiApp() => MauiProgram.CreateMauiApp();
     }
-
 }

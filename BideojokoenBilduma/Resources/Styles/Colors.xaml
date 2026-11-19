@@ -3,20 +3,21 @@
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml">
 
-    <!-- Note: For Android please see also Platforms\Android\Resources\values\colors.xml -->
+    <!-- Txantiloiko oinarrizko koloreak (Styles.xaml-ek erabiltzen ditu kontrol guztien estilo lehenetsietan).
+         Android-en ikus baita ere Platforms\Android\Resources\values\colors.xml -->
 
-    <Color x:Key="Primary">#512BD4</Color>
-    <Color x:Key="PrimaryDark">#ac99ea</Color>
-    <Color x:Key="PrimaryDarkText">#242424</Color>
-    <Color x:Key="Secondary">#DFD8F7</Color>
-    <Color x:Key="SecondaryDarkText">#9880e5</Color>
-    <Color x:Key="Tertiary">#2B0B98</Color>
+    <Color x:Key="LehenKolorea">#512BD4</Color>
+    <Color x:Key="LehenIluna">#ac99ea</Color>
+    <Color x:Key="LehenIlunaTestua">#242424</Color>
+    <Color x:Key="BigarrenKolorea">#DFD8F7</Color>
+    <Color x:Key="BigarrenIlunaTestua">#9880e5</Color>
+    <Color x:Key="HirugarrenKolorea">#2B0B98</Color>
 
-    <Color x:Key="White">White</Color>
-    <Color x:Key="Black">Black</Color>
+    <Color x:Key="Zuria">White</Color>
+    <Color x:Key="Beltza">Black</Color>
     <Color x:Key="Magenta">#D600AA</Color>
-    <Color x:Key="MidnightBlue">#190649</Color>
-    <Color x:Key="OffBlack">#1f1f1f</Color>
+    <Color x:Key="GauUrdina">#190649</Color>
+    <Color x:Key="IaBeltza">#1f1f1f</Color>
 
     <!-- Aplikazioaren kolore ilunak -->
     <Color x:Key="Atzekaldea">#0E1014</Color>
@@ -29,27 +30,29 @@
     <Color x:Key="TestuBigarrena">#8A90A0</Color>
     <Color x:Key="Errorea">#FF6B6B</Color>
 
-    <Color x:Key="Gray100">#E1E1E1</Color>
-    <Color x:Key="Gray200">#C8C8C8</Color>
-    <Color x:Key="Gray300">#ACACAC</Color>
-    <Color x:Key="Gray400">#919191</Color>
-    <Color x:Key="Gray500">#6E6E6E</Color>
-    <Color x:Key="Gray600">#404040</Color>
-    <Color x:Key="Gray900">#212121</Color>
-    <Color x:Key="Gray950">#141414</Color>
+    <!-- Gris tonuak (argienetik ilunenera) -->
+    <Color x:Key="Grisa100">#E1E1E1</Color>
+    <Color x:Key="Grisa200">#C8C8C8</Color>
+    <Color x:Key="Grisa300">#ACACAC</Color>
+    <Color x:Key="Grisa400">#919191</Color>
+    <Color x:Key="Grisa500">#6E6E6E</Color>
+    <Color x:Key="Grisa600">#404040</Color>
+    <Color x:Key="Grisa900">#212121</Color>
+    <Color x:Key="Grisa950">#141414</Color>
 
-    <SolidColorBrush x:Key="PrimaryBrush" Color="{StaticResource Primary}"/>
-    <SolidColorBrush x:Key="SecondaryBrush" Color="{StaticResource Secondary}"/>
-    <SolidColorBrush x:Key="TertiaryBrush" Color="{StaticResource Tertiary}"/>
-    <SolidColorBrush x:Key="WhiteBrush" Color="{StaticResource White}"/>
-    <SolidColorBrush x:Key="BlackBrush" Color="{StaticResource Black}"/>
+    <!-- Kolore berdinak brotxa gisa (Brush motako propietateetarako) -->
+    <SolidColorBrush x:Key="LehenKoloreaBrotxa" Color="{StaticResource LehenKolorea}"/>
+    <SolidColorBrush x:Key="BigarrenKoloreaBrotxa" Color="{StaticResource BigarrenKolorea}"/>
+    <SolidColorBrush x:Key="HirugarrenKoloreaBrotxa" Color="{StaticResource HirugarrenKolorea}"/>
+    <SolidColorBrush x:Key="ZuriaBrotxa" Color="{StaticResource Zuria}"/>
+    <SolidColorBrush x:Key="BeltzaBrotxa" Color="{StaticResource Beltza}"/>
 
-    <SolidColorBrush x:Key="Gray100Brush" Color="{StaticResource Gray100}"/>
-    <SolidColorBrush x:Key="Gray200Brush" Color="{StaticResource Gray200}"/>
-    <SolidColorBrush x:Key="Gray300Brush" Color="{StaticResource Gray300}"/>
-    <SolidColorBrush x:Key="Gray400Brush" Color="{StaticResource Gray400}"/>
-    <SolidColorBrush x:Key="Gray500Brush" Color="{StaticResource Gray500}"/>
-    <SolidColorBrush x:Key="Gray600Brush" Color="{StaticResource Gray600}"/>
-    <SolidColorBrush x:Key="Gray900Brush" Color="{StaticResource Gray900}"/>
-    <SolidColorBrush x:Key="Gray950Brush" Color="{StaticResource Gray950}"/>
+    <SolidColorBrush x:Key="Grisa100Brotxa" Color="{StaticResource Grisa100}"/>
+    <SolidColorBrush x:Key="Grisa200Brotxa" Color="{StaticResource Grisa200}"/>
+    <SolidColorBrush x:Key="Grisa300Brotxa" Color="{StaticResource Grisa300}"/>
+    <SolidColorBrush x:Key="Grisa400Brotxa" Color="{StaticResource Grisa400}"/>
+    <SolidColorBrush x:Key="Grisa500Brotxa" Color="{StaticResource Grisa500}"/>
+    <SolidColorBrush x:Key="Grisa600Brotxa" Color="{StaticResource Grisa600}"/>
+    <SolidColorBrush x:Key="Grisa900Brotxa" Color="{StaticResource Grisa900}"/>
+    <SolidColorBrush x:Key="Grisa950Brotxa" Color="{StaticResource Grisa950}"/>
 </ResourceDictionary>

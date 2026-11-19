@@ -3,14 +3,19 @@ using UIKit;
 
 namespace BideojokoenBilduma
 {
+    /// <summary>
+    /// Apple plataformetako programaren sarrera-puntua.
+    /// </summary>
     public class Program
     {
-        // This is the main entry point of the application.
-        static void Main(string[] args)
+        /// <summary>
+        /// Aplikazioaren sarrera-puntu nagusia: sistemari aplikazioa abiarazteko eskatzen dio,
+        /// AppDelegate klasea ordezkari gisa erabiliz.
+        /// </summary>
+        /// <param name="argumentuak">Komando-lerroko argumentuak.</param>
+        static void Main(string[] argumentuak)
         {
-            // if you want to use a different Application Delegate class from "AppDelegate"
-            // you can specify it here.
-            UIApplication.Main(args, null, typeof(AppDelegate));
+            UIApplication.Main(argumentuak, null, typeof(AppDelegate));
         }
     }
 }

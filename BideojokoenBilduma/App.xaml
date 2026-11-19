@@ -57,6 +57,15 @@
                 <Setter Property="Padding" Value="12,0" />
             </Style>
 
+            <!-- Hautatzaileen (Picker) leku-testua: ezer aukeratu gabe dagoenean gainean erakusten den testu zuria -->
+            <Style x:Key="HautatzaileLekuTestua" TargetType="Label">
+                <Setter Property="TextColor" Value="{StaticResource TestuNagusia}" />
+                <Setter Property="FontSize" Value="14" />
+                <Setter Property="VerticalOptions" Value="Center" />
+                <Setter Property="Margin" Value="12,0,40,0" />
+                <Setter Property="LineBreakMode" Value="TailTruncation" />
+            </Style>
+
             <!-- Ezkerreko menuko nabigazio-elementuak -->
             <Style x:Key="MenuElementua" TargetType="Border">
                 <Setter Property="BackgroundColor" Value="Transparent" />

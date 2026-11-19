@@ -19,41 +19,41 @@
                     Padding="14,7" StrokeThickness="0" StrokeShape="RoundRectangle 16"
                     BackgroundColor="{StaticResource Azentua}">
                 <Border.GestureRecognizers>
-                    <TapGestureRecognizer Tapped="GeneroTxapa_Tapped" />
+                    <TapGestureRecognizer Tapped="GeneroTxapa_Sakatuta" />
                 </Border.GestureRecognizers>
                 <Label x:Name="GeneroTxapaTestua" TextColor="White" FontAttributes="Bold" FontSize="13" />
             </Border>
         </Grid>
 
-        <!-- 1. errenkada: bilaketa eta iragazkiak -->
+        <!-- 1. errenkada: bilaketa (testua eta mota) eta puntuazio-iragazkia -->
         <VerticalStackLayout Grid.Row="1" Spacing="8">
             <Grid ColumnDefinitions="*,170" ColumnSpacing="10">
                 <Border Style="{StaticResource SarreraKutxa}">
                     <Grid ColumnDefinitions="Auto,*" ColumnSpacing="6">
                         <Label Text="🔍" VerticalOptions="Center" FontSize="14" />
-                        <Entry Grid.Column="1" x:Name="BilaketaEntry"
+                        <Entry Grid.Column="1" x:Name="BilaketaSarrera"
                                Placeholder="Bilatu jokoak..."
                                TextChanged="Iragazkia_Aldatu" />
                     </Grid>
                 </Border>
                 <Border Grid.Column="1" Style="{StaticResource SarreraKutxa}">
-                    <Picker x:Name="BilaketaMotaPicker" Title="Bilaketa mota"
+                    <Picker x:Name="BilaketaMotaHautatzailea"
                             SelectedIndexChanged="Iragazkia_Aldatu" />
                 </Border>
             </Grid>
 
             <Grid x:Name="PuntuazioIragazkia" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
                 <Label Text="Gutxieneko puntuazioa" Style="{StaticResource XehetasunIzena}" />
-                <Slider Grid.Column="1" x:Name="PuntuazioSlider" Minimum="0" Maximum="10"
-                        ValueChanged="PuntuazioSlider_ValueChanged"
-                        DragCompleted="PuntuazioSlider_DragCompleted" />
+                <Slider Grid.Column="1" x:Name="PuntuazioGraduatzailea" Minimum="0" Maximum="10"
+                        ValueChanged="PuntuazioGraduatzailea_BalioaAldatuta"
+                        DragCompleted="PuntuazioGraduatzailea_ArrastatzeaAmaituta" />
                 <Label Grid.Column="2" x:Name="PuntuazioEtiketa" Text="0"
                        TextColor="{StaticResource Azentua}" FontAttributes="Bold" VerticalOptions="Center" />
             </Grid>
         </VerticalStackLayout>
 
-        <!-- 2. errenkada: aukeratutako jokoaren xehetasunak (hero-txartela) -->
-        <Border Grid.Row="2" x:Name="HeroTxartela" Padding="0" HeightRequest="260"
+        <!-- 2. errenkada: aukeratutako jokoaren xehetasunak (txartel nabarmena) -->
+        <Border Grid.Row="2" x:Name="NabarmenTxartela" Padding="0" HeightRequest="320"
                 StrokeShape="RoundRectangle 24" Stroke="{StaticResource Ertza}" StrokeThickness="1">
             <Border.Background>
                 <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
@@ -63,8 +63,9 @@
             </Border.Background>
 
             <Grid ColumnDefinitions="*,190">
-                <VerticalStackLayout Padding="28,18" Spacing="8" VerticalOptions="Center">
-                    <Label x:Name="HeroGeneroa" FontSize="11" FontAttributes="Bold" CharacterSpacing="2"
+                <!-- Padding: ezkerreko eta azpiko tartea berdinak (28), Editatu botoia ertzetatik tarte berean geratzeko -->
+                <VerticalStackLayout Padding="28,20,28,28" Spacing="8" VerticalOptions="Center">
+                    <Label x:Name="NabarmenGeneroa" FontSize="11" FontAttributes="Bold" CharacterSpacing="2"
                            TextColor="{StaticResource Azentua}" />
                     <Label x:Name="IzenaEtiketa" FontSize="28" FontAttributes="Bold" MaxLines="2"
                            LineBreakMode="TailTruncation" TextColor="{StaticResource TestuNagusia}" />
@@ -77,7 +78,7 @@
                         <Button x:Name="GaratzaileaBotoia" Text="Ikusi ›"
                                 Style="{StaticResource BotoiNagusia}"
                                 HeightRequest="30" MinimumHeightRequest="30" Padding="14,0" FontSize="12"
-                                Clicked="GaratzaileaBotoia_Clicked" />
+                                Clicked="GaratzaileaBotoia_Klik" />
                     </HorizontalStackLayout>
 
                     <HorizontalStackLayout Spacing="30" Margin="0,4,0,0">
@@ -105,10 +106,10 @@
                     <Button x:Name="EditatuBotoia" Text="Editatu" HorizontalOptions="Start"
                             Style="{StaticResource BotoiBigarrena}"
                             HeightRequest="32" MinimumHeightRequest="32" Padding="16,0" FontSize="12"
-                            Clicked="EditatuBotoia_Clicked" />
+                            Clicked="EditatuBotoia_Klik" />
                 </VerticalStackLayout>
 
-                <!-- Jokoaren azala -->
+                <!-- Jokoaren azala (eskuineko zutabea) -->
                 <Image Grid.Column="1" x:Name="AzalaIrudia" Aspect="AspectFill"
                        BackgroundColor="{StaticResource TxartelaArgia}" />
             </Grid>
@@ -118,10 +119,10 @@
         <Label Grid.Row="3" x:Name="AtalIzenburua" Text="Bilduma osoa" Style="{StaticResource IzenburuEtiketa}" />
 
         <!-- 4. errenkada: bideojokoen txartelak (sareta) -->
-        <CollectionView Grid.Row="4" x:Name="JokoakCollectionView"
+        <CollectionView Grid.Row="4" x:Name="JokoZerrenda"
                         SelectionMode="Single"
-                        SelectionChanged="JokoakCollectionView_SelectionChanged"
-                        SizeChanged="JokoakCollectionView_SizeChanged">
+                        SelectionChanged="JokoZerrenda_AukeraketaAldatuta"
+                        SizeChanged="JokoZerrenda_TamainaAldatuta">
             <CollectionView.ItemsLayout>
                 <GridItemsLayout Orientation="Vertical" Span="3"
                                  HorizontalItemSpacing="16" VerticalItemSpacing="16" />

@@ -14,15 +14,18 @@
         </VerticalStackLayout>
 
         <!-- 1. errenkada: garatzaileen txartelak (alboka mugitzen den zerrenda) -->
-        <CollectionView Grid.Row="1" x:Name="GaratzaileakCollectionView"
-                        HeightRequest="76" SelectionMode="Single"
-                        SelectionChanged="GaratzaileakCollectionView_SelectionChanged">
+        <CollectionView Grid.Row="1" x:Name="GaratzaileZerrenda"
+                        SelectionMode="Single"
+                        SelectionChanged="GaratzaileZerrenda_AukeraketaAldatuta"
+                        SizeChanged="GaratzaileZerrenda_TamainaAldatuta">
             <CollectionView.ItemsLayout>
-                <LinearItemsLayout Orientation="Horizontal" ItemSpacing="12" />
+                <!-- Taula itxurako sareta: garatzaile guztiak ikusgai, korritu beharrik gabe -->
+                <GridItemsLayout Orientation="Vertical" Span="4"
+                                 HorizontalItemSpacing="12" VerticalItemSpacing="12" />
             </CollectionView.ItemsLayout>
             <CollectionView.ItemTemplate>
                 <DataTemplate>
-                    <Border Style="{StaticResource JokoTxartela}" Padding="16,0">
+                    <Border Style="{StaticResource JokoTxartela}" Padding="16,14">
                         <VisualStateManager.VisualStateGroups>
                             <VisualStateGroup x:Name="CommonStates">
                                 <VisualState x:Name="Normal" />
@@ -113,9 +116,9 @@
         </HorizontalStackLayout>
 
         <!-- 4. errenkada: konpainia horrek garatutako jokoak -->
-        <CollectionView Grid.Row="4" x:Name="JokoakCollectionView"
+        <CollectionView Grid.Row="4" x:Name="JokoZerrenda"
                         SelectionMode="None"
-                        SizeChanged="JokoakCollectionView_SizeChanged">
+                        SizeChanged="JokoZerrenda_TamainaAldatuta">
             <CollectionView.ItemsLayout>
                 <GridItemsLayout Orientation="Vertical" Span="3"
                                  HorizontalItemSpacing="16" VerticalItemSpacing="16" />

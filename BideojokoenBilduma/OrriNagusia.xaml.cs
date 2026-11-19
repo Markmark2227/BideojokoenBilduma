@@ -1,32 +1,43 @@
 ﻿namespace BideojokoenBilduma;
 
-// Orri nagusia: ezkerreko menua eta eduki-eremua. Hiru bistak (Bideojokoak, Garatzaileak
-// eta Formularioa) eduki-eremuan daude elkarren gainean; une bakoitzean bat ikusgai dago.
+/// <summary>
+/// Orri nagusia: ezkerreko menua eta eduki-eremua. Bost bistak (Bideojokoak, Laster...,
+/// Garatzaileak, joko-formularioa eta garatzaile-formularioa) eduki-eremuan daude elkarren gainean; une bakoitzean bat
+/// bakarrik dago ikusgai. Bistak ez dira elkarren artean zuzenean ezagutzen: gertaeren bidez
+/// abisatzen diote orri honi, eta orriak erabakitzen du zein bista erakutsi.
+/// </summary>
 public partial class OrriNagusia : ContentPage
 {
-    // Ezkerreko menuaren zabalera: zabaldua (testuarekin) edo uzkurtua (ikonoak soilik).
+    /// <summary>Ezkerreko menuaren zabalera zabalduta dagoenean (ikonoak eta testua).</summary>
     private const double MenuZabala = 250;
+
+    /// <summary>Ezkerreko menuaren zabalera uzkurtuta dagoenean (ikonoak soilik).</summary>
     private const double MenuUzkurtua = 76;
 
-    // Menua zabalduta dagoen ala ez (null = oraindik ez da kalkulatu).
+    /// <summary>Menuak zabalduta egoteko behar duen leihoaren gutxieneko zabalera (pixeletan).</summary>
+    private const double ZabaltzekoMuga = 860;
+
+    /// <summary>Menua zabalduta dagoen ala ez (null = oraindik ez da kalkulatu).</summary>
     private bool? menuaZabalduta = null;
 
-    // Menuko nabigazio-elementuak.
+    /// <summary>Menuko nabigazio-elementuak (Bideojokoak, Laster..., Garatzaileak, Joko berria, Garatzaile berria).</summary>
     private readonly List<Border> menuElementuak;
 
-    // Formularioan editatzen ari den jokoa (alta bada, null). Gordeta edo utzita itzultzeko erabiltzen da.
+    /// <summary>Formularioan editatzen ari den jokoa (alta bada, null). Gorde edo utzi ondoren itzultzeko erabiltzen da.</summary>
     private Bideojokoa? formularioJokoa;
 
-    // Generoen elementuak: gakoa generoaren izena da ("" = genero guztiak).
+    /// <summary>Menuko generoen elementuak: gakoa generoaren izena da ("" = genero guztiak).</summary>
     private readonly Dictionary<string, Border> generoElementuak = new();
 
-    // Eraikitzailea: generoen zerrenda sortzen du, bistak elkarri lotzen dizkie
-    // (gertaeren bidez) eta Bideojokoak bista erakusten du.
+    /// <summary>
+    /// Eraikitzailea: generoen zerrenda sortzen du, bisten gertaerak orri honetako
+    /// metodoei lotzen dizkie eta hasieran Bideojokoak bista erakusten du.
+    /// </summary>
     public OrriNagusia()
     {
         InitializeComponent();
 
-        menuElementuak = new List<Border> { MenuBideojokoak, MenuLaster, MenuGaratzaileak, MenuJokoBerria };
+        menuElementuak = new List<Border> { MenuBideojokoak, MenuLaster, MenuGaratzaileak, MenuJokoBerria, MenuGaratzaileBerria };
 
         GeneroakSortu();
 
@@ -46,28 +57,38 @@ public partial class OrriNagusia : ContentPage
         FormularioBista.Gordeta += jokoa => JokoaIreki(jokoa);
         FormularioBista.Utzita += () => FormulariotikItzuli();
 
+        // Garatzaile berriaren formulariotik: gordetzean garatzailea erakutsi; uztean garatzaileetara itzuli.
+        GaratzaileFormularioBista.Gordeta += garatzailea => GaratzaileakErakutsi(garatzailea);
+        GaratzaileFormularioBista.Utzita += () => GaratzaileakErakutsi();
+
         GeneroaMarkatu(null);
         BildumaErakutsi();
     }
 
-    // Leihoaren zabalera aldatzean menua zabaldu edo uzkurtzen du:
-    // 860 pixeletik gora testuarekin, hortik behera ikonoekin soilik.
-    private void Orria_SizeChanged(object sender, EventArgs e)
+    /// <summary>
+    /// Leihoaren zabalera aldatzean menua zabaldu edo uzkurtzen du:
+    /// ZabaltzekoMuga pixeletik gora testuarekin, hortik behera ikonoekin soilik.
+    /// </summary>
+    /// <param name="igorlea">Gertaera jaurti duen orria.</param>
+    /// <param name="e">Gertaeraren datuak (ez dira erabiltzen).</param>
+    private void Orria_TamainaAldatuta(object igorlea, EventArgs e)
     {
         if (Width <= 0) return;
 
-        bool zabalduta = Width >= 860;
+        // Egoera aldatu ez bada, ez dago ezer egin beharrik.
+        bool zabalduta = Width >= ZabaltzekoMuga;
         if (menuaZabalduta == zabalduta) return;
         menuaZabalduta = zabalduta;
 
         AlboMenua.WidthRequest = zabalduta ? MenuZabala : MenuUzkurtua;
         LogoTestua.IsVisible = zabalduta;
         GeneroakTitulua.IsVisible = zabalduta;
-        GeneroenScroll.IsVisible = zabalduta;
+        GeneroenKorritzeEremua.IsVisible = zabalduta;
         JokoKopuruaEtiketa.IsVisible = zabalduta;
 
         foreach (Border elementua in menuElementuak)
         {
+            // Elementu bakoitzaren barruan: Grid bat, 0. zutabean ikonoa eta 1.ean testua.
             Grid sareta = (Grid)elementua.Content!;
             Label testua = (Label)sareta.Children[1];
             testua.IsVisible = zabalduta;
@@ -78,7 +99,11 @@ public partial class OrriNagusia : ContentPage
         }
     }
 
-    // Aplikazioaren baliabideetatik kolore bat lortzen du (adib. "Azentua").
+    /// <summary>
+    /// Aplikazioaren baliabideetatik (Colors.xaml) kolore bat lortzen du.
+    /// </summary>
+    /// <param name="gakoa">Kolorearen gakoa (adib. "Azentua").</param>
+    /// <returns>Aurkitutako kolorea; gakoa ez badago, zuria.</returns>
     private static Color Kolorea(string gakoa)
     {
         if (Application.Current != null
@@ -90,10 +115,13 @@ public partial class OrriNagusia : ContentPage
         return Colors.White;
     }
 
-    // Generoen zerrenda sortzen du menuan: "Denak" eta DatuMotorra-ko genero bakoitza.
-    // Genero batean klik egitean, bideojokoak genero horren arabera iragazten dira.
+    /// <summary>
+    /// Generoen zerrenda sortzen du menuan: "Genero guztiak" eta DatuMotorra-ko genero bakoitza.
+    /// Genero batean klik egitean, bideojokoak genero horren arabera iragazten dira.
+    /// </summary>
     private void GeneroakSortu()
     {
+        // Lehen elementua ("") genero guztiak erakusteko da.
         List<string> generoak = new() { "" };
         generoak.AddRange(DatuMotorra.Generoak);
 
@@ -115,17 +143,21 @@ public partial class OrriNagusia : ContentPage
                 BackgroundColor = Colors.Transparent
             };
 
+            // Generoa aldagai lokal batean gordetzen da, klik-gertaerak balio zuzena izan dezan.
             string aukeratutakoa = generoa;
             TapGestureRecognizer klika = new();
-            klika.Tapped += (s, e) => GeneroaAukeratu(aukeratutakoa == "" ? null : aukeratutakoa);
+            klika.Tapped += (igorlea, e) => GeneroaAukeratu(aukeratutakoa == "" ? null : aukeratutakoa);
             elementua.GestureRecognizers.Add(klika);
 
             generoElementuak[generoa] = elementua;
-            GeneroenLayout.Add(elementua);
+            GeneroenEdukiontzia.Add(elementua);
         }
     }
 
-    // Menuan genero bat aukeratzean: iragazkia aplikatzen du eta Bideojokoak bista erakusten du.
+    /// <summary>
+    /// Menuan genero bat aukeratzean: iragazkia aplikatzen du eta Bideojokoak bista erakusten du.
+    /// </summary>
+    /// <param name="generoa">Aukeratutako generoa (null = genero guztiak).</param>
     private void GeneroaAukeratu(string? generoa)
     {
         BideojokoakBista.GeneroaEzarri(generoa);
@@ -133,7 +165,11 @@ public partial class OrriNagusia : ContentPage
         BildumaErakutsi();
     }
 
-    // Menuko generoen artean aktibo dagoena nabarmentzen du (hondo argiagoa eta testu zuria).
+    /// <summary>
+    /// Menuko generoen artean aktibo dagoena nabarmentzen du (hondo argiagoa eta testu zuria);
+    /// gainerakoak itzalita uzten ditu.
+    /// </summary>
+    /// <param name="generoa">Aktibo dagoen generoa (null = genero guztiak).</param>
     private void GeneroaMarkatu(string? generoa)
     {
         foreach (var bikotea in generoElementuak)
@@ -144,8 +180,11 @@ public partial class OrriNagusia : ContentPage
         }
     }
 
-    // Menuko nabigazio-elementu bat aktibo gisa markatzen du (ertz morea eta hondo argiagoa);
-    // gainerakoak desmarkatzen ditu.
+    /// <summary>
+    /// Menuko nabigazio-elementu bat aktibo gisa markatzen du (ertz morea, hondo argiagoa eta
+    /// testu lodia) eta gainerakoak desmarkatzen ditu.
+    /// </summary>
+    /// <param name="aktiboa">Markatu behar den menu-elementua.</param>
     private void MenuaMarkatu(Border aktiboa)
     {
         foreach (Border elementua in menuElementuak)
@@ -161,18 +200,25 @@ public partial class OrriNagusia : ContentPage
         }
     }
 
-    // Hiru bistatik bakarra uzten du ikusgai.
+    /// <summary>
+    /// Bost bistetatik bakarra uzten du ikusgai eta menuaren oineko kopuruak eguneratzen ditu.
+    /// </summary>
+    /// <param name="bista">Erakutsi behar den bista.</param>
     private void BistaErakutsi(View bista)
     {
         BideojokoakBista.IsVisible = bista == BideojokoakBista;
         LasterBista.IsVisible = bista == LasterBista;
         GaratzaileakBista.IsVisible = bista == GaratzaileakBista;
         FormularioBista.IsVisible = bista == FormularioBista;
+        GaratzaileFormularioBista.IsVisible = bista == GaratzaileFormularioBista;
 
         JokoKopuruaEtiketa.Text = $"{DatuMotorra.Bideojokoak.Count} joko · {DatuMotorra.Garatzaileak.Count} garatzaile";
     }
 
-    // Bideojokoak bista erakusten du. Jokoa jasotzen badu, hura aukeratuta agertuko da.
+    /// <summary>
+    /// Bideojokoak bista erakusten du eta menuan markatzen du.
+    /// </summary>
+    /// <param name="jokoa">Aukeratuta agertu behar den jokoa (null = aurrekoa mantendu).</param>
     private void BildumaErakutsi(Bideojokoa? jokoa = null)
     {
         MenuaMarkatu(MenuBideojokoak);
@@ -180,8 +226,10 @@ public partial class OrriNagusia : ContentPage
         BideojokoakBista.Erakutsi(jokoa);
     }
 
-    // Laster... bista erakusten du (oraindik argitaratu gabeko jokoak).
-    // Jokoa jasotzen badu, hura aukeratuta agertuko da.
+    /// <summary>
+    /// Laster... bista erakusten du (oraindik argitaratu gabeko jokoak) eta menuan markatzen du.
+    /// </summary>
+    /// <param name="jokoa">Aukeratuta agertu behar den jokoa (null = aurrekoa mantendu).</param>
     private void LasterErakutsi(Bideojokoa? jokoa = null)
     {
         MenuaMarkatu(MenuLaster);
@@ -189,8 +237,11 @@ public partial class OrriNagusia : ContentPage
         LasterBista.Erakutsi(jokoa);
     }
 
-    // Joko bat bere atalean irekitzen du: argitaratuta badago Bideojokoak bistan,
-    // argitaratu gabe badago (data etorkizunean) Laster... bistan.
+    /// <summary>
+    /// Joko bat bere atalean irekitzen du: argitaratuta badago Bideojokoak bistan,
+    /// argitaratu gabe badago (data etorkizunean) Laster... bistan.
+    /// </summary>
+    /// <param name="jokoa">Ireki behar den jokoa.</param>
     private void JokoaIreki(Bideojokoa jokoa)
     {
         if (jokoa.Argitaratuta)
@@ -203,8 +254,10 @@ public partial class OrriNagusia : ContentPage
         }
     }
 
-    // Formulariotik utzi edo atzera sakatzean: editatzen ari zen jokora itzultzen da
-    // (bere atalean); alta bazen, Bideojokoak bistara.
+    /// <summary>
+    /// Formularioan Utzi edo Atzera sakatzean: editatzen ari zen jokora itzultzen da
+    /// (bere atalean); alta bazen, Bideojokoak bistara.
+    /// </summary>
     private void FormulariotikItzuli()
     {
         if (formularioJokoa != null)
@@ -217,7 +270,10 @@ public partial class OrriNagusia : ContentPage
         }
     }
 
-    // Garatzaileak bista erakusten du. Garatzailea jasotzen badu, hura aukeratuta agertuko da.
+    /// <summary>
+    /// Garatzaileak bista erakusten du eta menuan markatzen du.
+    /// </summary>
+    /// <param name="garatzailea">Aukeratuta agertu behar den garatzailea (null = aurrekoa mantendu).</param>
     private void GaratzaileakErakutsi(Garatzailea? garatzailea = null)
     {
         MenuaMarkatu(MenuGaratzaileak);
@@ -225,7 +281,11 @@ public partial class OrriNagusia : ContentPage
         GaratzaileakBista.Erakutsi(garatzailea);
     }
 
-    // Formularioa erakusten du: jokorik gabe alta egiteko, jokoarekin hura editatzeko.
+    /// <summary>
+    /// Formularioa erakusten du: jokorik gabe alta egiteko, jokoarekin hura editatzeko.
+    /// Menuan, alta bada "Joko berria" markatzen da; edizioa bada, jokoaren atala.
+    /// </summary>
+    /// <param name="jokoa">Editatu behar den jokoa (null = joko berria).</param>
     private void FormularioaErakutsi(Bideojokoa? jokoa = null)
     {
         formularioJokoa = jokoa;
@@ -234,27 +294,53 @@ public partial class OrriNagusia : ContentPage
         FormularioBista.Prestatu(jokoa);
     }
 
-    // Menuko "Bideojokoak" elementuan klik egitean.
-    private void MenuBideojokoak_Tapped(object sender, TappedEventArgs e)
+    /// <summary>Menuko "Bideojokoak" elementuan klik egitean, bilduma osoa erakusten du.</summary>
+    /// <param name="igorlea">Sakatutako menu-elementua.</param>
+    /// <param name="e">Gertaeraren datuak (ez dira erabiltzen).</param>
+    private void MenuBideojokoak_Sakatuta(object igorlea, TappedEventArgs e)
     {
         BildumaErakutsi();
     }
 
-    // Menuko "Laster..." elementuan klik egitean.
-    private void MenuLaster_Tapped(object sender, TappedEventArgs e)
+    /// <summary>Menuko "Laster..." elementuan klik egitean, argitaratu gabeko jokoak erakusten ditu.</summary>
+    /// <param name="igorlea">Sakatutako menu-elementua.</param>
+    /// <param name="e">Gertaeraren datuak (ez dira erabiltzen).</param>
+    private void MenuLaster_Sakatuta(object igorlea, TappedEventArgs e)
     {
         LasterErakutsi();
     }
 
-    // Menuko "Garatzaileak" elementuan klik egitean.
-    private void MenuGaratzaileak_Tapped(object sender, TappedEventArgs e)
+    /// <summary>Menuko "Garatzaileak" elementuan klik egitean, garatzaileen bista erakusten du.</summary>
+    /// <param name="igorlea">Sakatutako menu-elementua.</param>
+    /// <param name="e">Gertaeraren datuak (ez dira erabiltzen).</param>
+    private void MenuGaratzaileak_Sakatuta(object igorlea, TappedEventArgs e)
     {
         GaratzaileakErakutsi();
     }
 
-    // Menuko "Joko berria" elementuan klik egitean: alta-formularioa irekitzen du.
-    private void MenuJokoBerria_Tapped(object sender, TappedEventArgs e)
+    /// <summary>Menuko "Joko berria" elementuan klik egitean, alta-formularioa irekitzen du.</summary>
+    /// <param name="igorlea">Sakatutako menu-elementua.</param>
+    /// <param name="e">Gertaeraren datuak (ez dira erabiltzen).</param>
+    private void MenuJokoBerria_Sakatuta(object igorlea, TappedEventArgs e)
     {
         FormularioaErakutsi();
+    }
+
+    /// <summary>
+    /// Garatzaile berria sortzeko formularioa erakusten du eta menuan "Garatzaile berria" markatzen du.
+    /// </summary>
+    private void GaratzaileFormularioaErakutsi()
+    {
+        MenuaMarkatu(MenuGaratzaileBerria);
+        BistaErakutsi(GaratzaileFormularioBista);
+        GaratzaileFormularioBista.Prestatu();
+    }
+
+    /// <summary>Menuko "Garatzaile berria" elementuan klik egitean, garatzaileen alta-formularioa irekitzen du.</summary>
+    /// <param name="igorlea">Sakatutako menu-elementua.</param>
+    /// <param name="e">Gertaeraren datuak (ez dira erabiltzen).</param>
+    private void MenuGaratzaileBerria_Sakatuta(object igorlea, TappedEventArgs e)
+    {
+        GaratzaileFormularioaErakutsi();
     }
 }

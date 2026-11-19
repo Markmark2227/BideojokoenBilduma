@@ -10,7 +10,7 @@
             <!-- Goiburua: atzera botoia eta izenburua -->
             <Grid ColumnDefinitions="Auto,*" ColumnSpacing="16">
                 <Button Text="‹ Atzera" Style="{StaticResource BotoiBigarrena}"
-                        VerticalOptions="Center" Clicked="UtziBotoia_Clicked" />
+                        VerticalOptions="Center" Clicked="UtziBotoia_Klik" />
                 <Label Grid.Column="1" x:Name="FormularioTitulua" Text="Joko berria"
                        FontSize="30" FontAttributes="Bold" VerticalOptions="Center"
                        TextColor="{StaticResource TestuNagusia}" />
@@ -26,7 +26,7 @@
                     <VerticalStackLayout Grid.Column="1" Spacing="6" VerticalOptions="Center">
                         <Label Text="Azala (aukerakoa)" Style="{StaticResource XehetasunIzena}" />
                         <Border Style="{StaticResource SarreraKutxa}">
-                            <Entry x:Name="AzalaEntry" Placeholder="Adib.: elden_ring.jpg" TextChanged="Azala_Aldatu" />
+                            <Entry x:Name="AzalaSarrera" Placeholder="Adib.: gta6.jpg" TextChanged="Azala_Aldatu" />
                         </Border>
                         <Label Text="Resources/Images karpetako irudiaren izena, luzapenarekin (adib. .jpg)."
                                FontSize="11" TextColor="{StaticResource TestuBigarrena}" />
@@ -38,7 +38,7 @@
             <VerticalStackLayout Spacing="4">
                 <Label Text="Izena *" Style="{StaticResource XehetasunIzena}" />
                 <Border Style="{StaticResource SarreraKutxa}">
-                    <Entry x:Name="IzenaEntry" Placeholder="Jokoaren izena" TextChanged="Eremua_Aldatu" />
+                    <Entry x:Name="IzenaSarrera" Placeholder="Jokoaren izena" TextChanged="Eremua_Aldatu" />
                 </Border>
             </VerticalStackLayout>
 
@@ -52,7 +52,20 @@
                 <VerticalStackLayout Grid.Column="1" Spacing="4">
                     <Label Text="Generoa *" Style="{StaticResource XehetasunIzena}" />
                     <Border Style="{StaticResource SarreraKutxa}">
-                        <Picker x:Name="GeneroaPicker" Title="Aukeratu generoa" SelectedIndexChanged="Eremua_Aldatu" />
+                        <!-- Picker-ak ez du Title-rik (Windows-en goiburu bat eta hutsunea sortzen ditu).
+                             Horren ordez, etiketa zuri bat erakusten da ezer aukeratu gabe dagoenean.
+                             Etiketa Picker-aren atzean dago (Picker-aren hondoa gardena da) eta, testuaren gainean
+                             klik egitean etiketak jasotzen badu, kodetik zabaltzen da zerrenda (LekuTestua_Sakatuta). -->
+                        <Grid>
+                            <Label x:Name="GeneroaLekuTestua" Text="Aukeratu generoa"
+                                   Style="{StaticResource HautatzaileLekuTestua}">
+                                <Label.GestureRecognizers>
+                                    <TapGestureRecognizer Tapped="LekuTestua_Sakatuta" />
+                                </Label.GestureRecognizers>
+                            </Label>
+                            <Picker x:Name="GeneroaHautatzailea" HorizontalOptions="Fill"
+                                    SelectedIndexChanged="Eremua_Aldatu" />
+                        </Grid>
                     </Border>
                 </VerticalStackLayout>
             </Grid>
@@ -60,8 +73,17 @@
             <VerticalStackLayout Spacing="4">
                 <Label Text="Garatzailea *" Style="{StaticResource XehetasunIzena}" />
                 <Border Style="{StaticResource SarreraKutxa}">
-                    <Picker x:Name="GaratzaileaPicker" Title="Aukeratu garatzailea"
-                            ItemDisplayBinding="{Binding Izena}" SelectedIndexChanged="Eremua_Aldatu" />
+                    <!-- Generoaren hautatzailea bezala: etiketa zuria atzean, Picker gardena aurrean -->
+                    <Grid>
+                        <Label x:Name="GaratzaileaLekuTestua" Text="Aukeratu garatzailea"
+                               Style="{StaticResource HautatzaileLekuTestua}">
+                            <Label.GestureRecognizers>
+                                <TapGestureRecognizer Tapped="LekuTestua_Sakatuta" />
+                            </Label.GestureRecognizers>
+                        </Label>
+                        <Picker x:Name="GaratzaileaHautatzailea" HorizontalOptions="Fill"
+                                ItemDisplayBinding="{Binding Izena}" SelectedIndexChanged="Eremua_Aldatu" />
+                    </Grid>
                 </Border>
             </VerticalStackLayout>
 
@@ -69,21 +91,35 @@
                 <VerticalStackLayout Spacing="4">
                     <Label Text="Prezioa (€) *" Style="{StaticResource XehetasunIzena}" />
                     <Border Style="{StaticResource SarreraKutxa}">
-                        <Entry x:Name="PrezioaEntry" Placeholder="Adib.: 59.99" Keyboard="Numeric" TextChanged="Eremua_Aldatu" />
+                        <Entry x:Name="PrezioaSarrera" Placeholder="Adib.: 59.99" Keyboard="Numeric" TextChanged="Eremua_Aldatu" />
                     </Border>
+                    <!-- Argitaratu gabeko jokoetan prezioa oraindik ezagutzen ez dela adierazteko.
+                         Argitalpen-data etorkizunean dagoenean bakarrik dago aktibo. -->
+                    <HorizontalStackLayout Spacing="2">
+                        <CheckBox x:Name="PrezioZehaztuGabeLaukia" CheckedChanged="PrezioZehaztuGabe_Aldatu" />
+                        <Label x:Name="PrezioZehaztuGabeEtiketa" Text="Prezioa zehaztu gabe (argitaratu gabeko jokoak)"
+                               FontSize="12" VerticalOptions="Center" TextColor="{StaticResource TestuBigarrena}" />
+                    </HorizontalStackLayout>
                 </VerticalStackLayout>
                 <VerticalStackLayout Grid.Column="1" Spacing="4">
                     <Label Text="Puntuazioa (0 - 10) *" Style="{StaticResource XehetasunIzena}" />
                     <Border Style="{StaticResource SarreraKutxa}">
-                        <Entry x:Name="PuntuazioaEntry" Placeholder="Adib.: 8.5" Keyboard="Numeric" TextChanged="Eremua_Aldatu" />
+                        <Entry x:Name="PuntuazioaSarrera" Placeholder="Adib.: 8.5" Keyboard="Numeric" TextChanged="Eremua_Aldatu" />
                     </Border>
+                    <!-- Argitaratu gabeko jokoek ez dute puntuaziorik. Prezioaren laukia bezala,
+                         argitalpen-data etorkizunean dagoenean bakarrik dago aktibo. -->
+                    <HorizontalStackLayout Spacing="2">
+                        <CheckBox x:Name="PuntuazioZehaztuGabeLaukia" CheckedChanged="PuntuazioZehaztuGabe_Aldatu" />
+                        <Label x:Name="PuntuazioZehaztuGabeEtiketa" Text="Puntuazioa zehaztu gabe (argitaratu gabeko jokoak)"
+                               FontSize="12" VerticalOptions="Center" TextColor="{StaticResource TestuBigarrena}" />
+                    </HorizontalStackLayout>
                 </VerticalStackLayout>
             </Grid>
 
             <!-- Plataformak: plataforma bakoitzeko txapa bat, kontrol-lauki batekin -->
             <VerticalStackLayout Spacing="6">
                 <Label Text="Plataformak * (gutxienez bat)" Style="{StaticResource XehetasunIzena}" />
-                <FlexLayout x:Name="PlataformenLayout" Wrap="Wrap" Direction="Row">
+                <FlexLayout x:Name="PlataformenEdukiontzia" Wrap="Wrap" Direction="Row">
                     <BindableLayout.ItemTemplate>
                         <DataTemplate>
                             <Border Style="{StaticResource SarreraKutxa}" Padding="2,0,14,0" Margin="0,0,8,8">
@@ -98,13 +134,13 @@
                 </FlexLayout>
             </VerticalStackLayout>
 
-            <Label x:Name="ErroEtiketa" TextColor="{StaticResource Errorea}" FontSize="13" />
+            <Label x:Name="ErroreEtiketa" TextColor="{StaticResource Errorea}" FontSize="13" />
 
             <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
                 <Button x:Name="GordeBotoia" Text="Gorde" IsEnabled="False"
-                        Style="{StaticResource BotoiNagusia}" Clicked="GordeBotoia_Clicked" />
+                        Style="{StaticResource BotoiNagusia}" Clicked="GordeBotoia_Klik" />
                 <Button Grid.Column="1" Text="Utzi"
-                        Style="{StaticResource BotoiBigarrena}" Clicked="UtziBotoia_Clicked" />
+                        Style="{StaticResource BotoiBigarrena}" Clicked="UtziBotoia_Klik" />
             </Grid>
         </VerticalStackLayout>
     </ScrollView>

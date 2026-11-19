@@ -1,46 +1,69 @@
 ﻿namespace BideojokoenBilduma;
 
-// Garatzaileak bista: garatzaile bat aukeratzean bere datuak eta garatutako jokoak erakusten ditu.
+/// <summary>
+/// Garatzaileak bista: goian garatzaileen zerrenda horizontala; garatzaile bat aukeratzean
+/// bere datuak eta garatutako jokoak erakusten ditu.
+/// </summary>
 public partial class GaratzaileakBista : ContentView
 {
-    // Joko baten gainean klik bikoitza egitean jaurtitzen da (jokoa bidaltzen du).
+    /// <summary>Joko baten gainean klik bikoitza egitean jaurtitzen da (jokoa bidaltzen du).</summary>
     public event Action<Bideojokoa>? JokoaIrekitzeko;
 
-    // Une honetan aukeratuta dagoen garatzailea.
+    /// <summary>Jokoen saretako txartel bakoitzak gutxi gorabehera izango duen zabalera (pixeletan).</summary>
+    private const double TxartelZabalera = 210;
+
+    /// <summary>Garatzaileen saretako txartel bakoitzak gutxi gorabehera izango duen zabalera (pixeletan).</summary>
+    private const double GaratzaileTxartelZabalera = 230;
+
+    /// <summary>Une honetan aukeratuta dagoen garatzailea.</summary>
     private Garatzailea? aukeratutakoGaratzailea;
 
-    // Eraikitzailea: garatzaileen zerrenda kargatzen du.
+    /// <summary>
+    /// Eraikitzailea: garatzaileen zerrenda DatuMotorra-ko datuekin kargatzen du.
+    /// </summary>
     public GaratzaileakBista()
     {
         InitializeComponent();
-        GaratzaileakCollectionView.ItemsSource = DatuMotorra.Garatzaileak;
+        GaratzaileZerrenda.ItemsSource = DatuMotorra.Garatzaileak;
     }
 
-    // Bista erakustean deitzen da. Garatzailea jasotzen badu, hura aukeratzen du;
-    // bestela, lehen aukeratutakoa mantentzen du (edo lehenengoa hautatzen du).
-    // Datuak berriro kargatzen ditu, jokoen zerrenda eguneratuta egon dadin.
+    /// <summary>
+    /// Bista erakustean deitzen da. Garatzailea jasotzen badu, hura aukeratzen du;
+    /// bestela, lehen aukeratutakoa mantentzen du (edo lehenengoa hautatzen du).
+    /// Jokoak berriro kargatzen ditu, alta edo edizioen ondoren zerrenda eguneratuta egon dadin.
+    /// </summary>
+    /// <param name="garatzailea">Aukeratu beharreko garatzailea (null = aurrekoa mantendu).</param>
     public void Erakutsi(Garatzailea? garatzailea = null)
     {
+        // Zerrenda berriro kargatzen da, garatzaile berriak sortu badira ager daitezen.
+        GaratzaileZerrenda.ItemsSource = null;
+        GaratzaileZerrenda.ItemsSource = DatuMotorra.Garatzaileak;
+
         Garatzailea? helburua = garatzailea
                                 ?? aukeratutakoGaratzailea
                                 ?? DatuMotorra.Garatzaileak.FirstOrDefault();
 
-        GaratzaileakCollectionView.SelectedItem = helburua;
+        GaratzaileZerrenda.SelectedItem = helburua;
         XehetasunakEguneratu(helburua);
 
+        // Aukeratutako garatzailea zerrendaren erdian jartzen da, ikusgai egon dadin.
         if (helburua != null)
         {
-            GaratzaileakCollectionView.ScrollTo(helburua, position: ScrollToPosition.Center, animate: false);
+            GaratzaileZerrenda.ScrollTo(helburua, position: ScrollToPosition.Center, animate: false);
         }
     }
 
-    // Jokoen sareta-zutabe kopurua zabaleraren arabera egokitzen du
-    // (txartel bakoitzak gutxi gorabehera 210 pixeleko zabalera, gutxienez 2 zutabe).
-    private void JokoakCollectionView_SizeChanged(object sender, EventArgs e)
+    /// <summary>
+    /// Jokoen sareta-zutabe kopurua zabaleraren arabera egokitzen du
+    /// (txartel bakoitzak TxartelZabalera pixel inguru, gutxienez 2 zutabe).
+    /// </summary>
+    /// <param name="igorlea">Tamaina aldatu duen zerrenda.</param>
+    /// <param name="e">Gertaeraren datuak (ez dira erabiltzen).</param>
+    private void JokoZerrenda_TamainaAldatuta(object igorlea, EventArgs e)
     {
-        if (JokoakCollectionView.Width > 0 && JokoakCollectionView.ItemsLayout is GridItemsLayout diseinua)
+        if (JokoZerrenda.Width > 0 && JokoZerrenda.ItemsLayout is GridItemsLayout diseinua)
         {
-            int zutabeak = Math.Max(2, (int)(JokoakCollectionView.Width / 210));
+            int zutabeak = Math.Max(2, (int)(JokoZerrenda.Width / TxartelZabalera));
             if (diseinua.Span != zutabeak)
             {
                 diseinua.Span = zutabeak;
@@ -48,8 +71,31 @@ public partial class GaratzaileakBista : ContentView
         }
     }
 
-    // Garatzaile bat aukeratzean bere datuak eta garatutako jokoak erakusten ditu.
-    private void GaratzaileakCollectionView_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    /// <summary>
+    /// Garatzaileen sareta-zutabe kopurua zabaleraren arabera egokitzen du, taula itxura izan dezan:
+    /// txartel bakoitzak GaratzaileTxartelZabalera pixel inguru, gutxienez 2 zutabe.
+    /// Garatzaile guztiak beti ikusgai daude, errenkadetan banatuta, korritu beharrik gabe.
+    /// </summary>
+    /// <param name="igorlea">Tamaina aldatu duen zerrenda.</param>
+    /// <param name="e">Gertaeraren datuak (ez dira erabiltzen).</param>
+    private void GaratzaileZerrenda_TamainaAldatuta(object igorlea, EventArgs e)
+    {
+        if (GaratzaileZerrenda.Width > 0 && GaratzaileZerrenda.ItemsLayout is GridItemsLayout diseinua)
+        {
+            int zutabeak = Math.Max(2, (int)(GaratzaileZerrenda.Width / GaratzaileTxartelZabalera));
+            if (diseinua.Span != zutabeak)
+            {
+                diseinua.Span = zutabeak;
+            }
+        }
+    }
+
+    /// <summary>
+    /// Zerrendan garatzaile bat aukeratzean, bere datuak eta garatutako jokoak erakusten ditu.
+    /// </summary>
+    /// <param name="igorlea">Garatzaileen zerrenda.</param>
+    /// <param name="e">Aukeraketa berria eta aurrekoa.</param>
+    private void GaratzaileZerrenda_AukeraketaAldatuta(object igorlea, SelectionChangedEventArgs e)
     {
         Garatzailea? garatzailea = e.CurrentSelection.FirstOrDefault() as Garatzailea;
         if (garatzailea == null) return;
@@ -57,8 +103,11 @@ public partial class GaratzaileakBista : ContentView
         XehetasunakEguneratu(garatzailea);
     }
 
-    // Garatzailearen datuak xehetasun-txartelean idazten ditu eta beheko saretan
-    // konpainia horrek garatutako jokoak kargatzen ditu.
+    /// <summary>
+    /// Garatzailearen datuak xehetasun-txartelean idazten ditu eta beheko saretan
+    /// konpainia horrek garatutako jokoak kargatzen ditu.
+    /// </summary>
+    /// <param name="garatzailea">Erakutsi beharreko garatzailea (null bada, ez da ezer aldatzen).</param>
     private void XehetasunakEguneratu(Garatzailea? garatzailea)
     {
         aukeratutakoGaratzailea = garatzailea;
@@ -72,11 +121,16 @@ public partial class GaratzaileakBista : ContentView
         UrteaEtiketa.Text = garatzailea.FundazioUrtea.ToString();
         WebguneaEtiketa.Text = garatzailea.Webgunea;
         JokoKopuruaEtiketa.Text = jokoak.Count.ToString();
-        JokoakCollectionView.ItemsSource = jokoak;
+        JokoZerrenda.ItemsSource = jokoak;
     }
 
-    // Webgunearen etiketan klik egitean, helbidea nabigatzailean irekitzen du.
-    private async void Webgunea_Klik(object sender, TappedEventArgs e)
+    /// <summary>
+    /// Webgunearen etiketan klik egitean, helbidea sistemaren nabigatzailean irekitzen du.
+    /// Helbidea baliozkoa ez bada, ez da ezer egiten.
+    /// </summary>
+    /// <param name="igorlea">Sakatutako etiketa.</param>
+    /// <param name="e">Gertaeraren datuak (ez dira erabiltzen).</param>
+    private async void Webgunea_Klik(object igorlea, TappedEventArgs e)
     {
         if (aukeratutakoGaratzailea != null
             && Uri.TryCreate(aukeratutakoGaratzailea.Webgunea, UriKind.Absolute, out Uri? helbidea))
@@ -85,11 +139,15 @@ public partial class GaratzaileakBista : ContentView
         }
     }
 
-    // Joko baten gainean klik bikoitza egitean, Bideojokoak bista irekitzeko eskatzen du
-    // joko hori aukeratuta dagoela.
-    private void Jokoa_KlikBikoitza(object sender, TappedEventArgs e)
+    /// <summary>
+    /// Joko baten gainean klik bikoitza egitean, joko hori bere atalean irekitzeko
+    /// eskatzen dio orri nagusiari.
+    /// </summary>
+    /// <param name="igorlea">Sakatutako txartela (bere BindingContext-a jokoa da).</param>
+    /// <param name="e">Gertaeraren datuak (ez dira erabiltzen).</param>
+    private void Jokoa_KlikBikoitza(object igorlea, TappedEventArgs e)
     {
-        if (sender is BindableObject elementua && elementua.BindingContext is Bideojokoa jokoa)
+        if (igorlea is BindableObject elementua && elementua.BindingContext is Bideojokoa jokoa)
         {
             JokoaIrekitzeko?.Invoke(jokoa);
         }

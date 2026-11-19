@@ -1,33 +1,49 @@
 ﻿namespace BideojokoenBilduma;
 
-// Bideojokoak bista: aukeratutako jokoaren hero-txartela, bilaketa, iragazkiak
-// eta bideojoko guztien txartelen sareta.
+/// <summary>
+/// Bideojokoak bista: aukeratutako jokoaren txartel nabarmena, bilaketa, iragazkiak
+/// eta bideojokoen txartelen sareta. Bista bera bi aldiz erabiltzen da orri nagusian:
+/// argitaratutako jokoentzat (Bideojokoak) eta argitaratu gabeentzat (Laster..., LasterModua aktibo).
+/// </summary>
 public partial class BideojokoakBista : ContentView
 {
-    // Garatzailearen ondoko botoia sakatzean jaurtitzen da (garatzailea bidaltzen du).
+    /// <summary>Garatzailearen ondoko botoia sakatzean jaurtitzen da (jokoaren garatzailea bidaltzen du).</summary>
     public event Action<Garatzailea>? GaratzaileaIrekitzeko;
 
-    // Editatu botoia sakatzean jaurtitzen da (jokoa bidaltzen du).
+    /// <summary>Editatu botoia sakatzean jaurtitzen da (aukeratutako jokoa bidaltzen du).</summary>
     public event Action<Bideojokoa>? Editatzeko;
 
-    // Generoaren iragazkia bista barrutik aldatzen denean jaurtitzen da (txapa kentzean).
+    /// <summary>Genero-iragazkia bista barrutik aldatzen denean jaurtitzen da (txapa kentzean), menua eguneratzeko.</summary>
     public event Action<string?>? GeneroaAldatuta;
 
-    // Bista guztiz hasieratu den adierazten du (hasierako gertaera goiztiarrak saihesteko).
+    /// <summary>Bilaketa moten aukerak; azkena ("Denak") eremu guztietan bilatzen du.</summary>
+    private static readonly List<string> BilaketaMotak = new() { "Izena", "Garatzailea", "Generoa", "Plataforma", "Denak" };
+
+    /// <summary>"Denak" bilaketa motaren posizioa BilaketaMotak zerrendan (lehenetsitako aukera).</summary>
+    private const int DenakIndizea = 4;
+
+    /// <summary>Saretako txartel bakoitzak gutxi gorabehera izango duen zabalera (pixeletan).</summary>
+    private const double TxartelZabalera = 210;
+
+    /// <summary>Bista guztiz hasieratu den adierazten du (hasierako gertaera goiztiarrak saihesteko).</summary>
     private bool hasieratuta = false;
 
-    // Une honetan aukeratuta dagoen jokoa.
+    /// <summary>Une honetan aukeratuta dagoen jokoa (txartel nabarmenean erakusten dena).</summary>
     private Bideojokoa? aukeratutakoJokoa;
 
-    // Aktibo dagoen genero-iragazkia (null = genero guztiak).
+    /// <summary>Aktibo dagoen genero-iragazkia (null = genero guztiak).</summary>
     private string? generoIragazkia;
 
-    // Bista "Laster..." modua den ala ez: moduak aktibo badago, oraindik argitaratu gabeko
-    // jokoak soilik erakusten dira; bestela, argitaratutakoak soilik.
+    /// <summary>
+    /// Bista "Laster..." moduan dagoen ala ez: aktibo badago, oraindik argitaratu gabeko
+    /// jokoak soilik erakusten dira; bestela, argitaratutakoak soilik.
+    /// </summary>
     private bool lasterModua = false;
 
-    // Laster modua aktibatu edo desaktibatzen du eta izenburuak egokitzen ditu.
-    // Laster moduan gutxieneko puntuazioaren iragazkia ezkutatzen da (jokoek ez dute puntuaziorik).
+    /// <summary>
+    /// Laster modua aktibatu edo desaktibatzen du (XAML-etik ezartzen da) eta izenburuak egokitzen ditu.
+    /// Laster moduan gutxieneko puntuazioaren iragazkia ezkutatzen da, jokoek ez baitute puntuaziorik.
+    /// </summary>
     public bool LasterModua
     {
         get => lasterModua;
@@ -40,34 +56,38 @@ public partial class BideojokoakBista : ContentView
         }
     }
 
-    // Eraikitzailea: bilaketa motak kargatzen ditu.
+    /// <summary>
+    /// Eraikitzailea: bilaketa moten hautatzailea betetzen du eta "Denak" aukeratzen du.
+    /// </summary>
     public BideojokoakBista()
     {
         InitializeComponent();
 
-        BilaketaMotaPicker.ItemsSource = new List<string>
-        {
-            "Izena", "Garatzailea", "Generoa", "Plataforma", "Denak"
-        };
-        BilaketaMotaPicker.SelectedIndex = 4; // "Denak" lehenetsia
+        BilaketaMotaHautatzailea.ItemsSource = BilaketaMotak;
+        BilaketaMotaHautatzailea.SelectedIndex = DenakIndizea;
 
         hasieratuta = true;
     }
 
-    // Bista erakustean deitzen da. Joko bat jasotzen badu (adib. Garatzaileak bistako
-    // klik bikoitzetik), iragazkiak garbitzen ditu eta joko hori aukeratzen du.
-    // Gero zerrenda eguneratzen du (alta edo edizioaren aldaketak ikusteko).
+    /// <summary>
+    /// Bista erakustean deitzen da. Joko bat jasotzen badu (adib. Garatzaileak bistako
+    /// klik bikoitzetik), iragazki guztiak garbitzen ditu eta joko hori aukeratzen du.
+    /// Azkenik zerrenda eguneratzen du (alta edo edizioaren aldaketak ikusteko).
+    /// </summary>
+    /// <param name="hasierakoJokoa">Aukeratuta agertu behar den jokoa (null = aurrekoa mantendu).</param>
     public void Erakutsi(Bideojokoa? hasierakoJokoa = null)
     {
         if (hasierakoJokoa != null)
         {
+            // Iragazkiak garbitzean gertaerak jaurtitzen dira; bitartean ez dugu iragazi nahi.
             hasieratuta = false;
-            BilaketaEntry.Text = "";
-            PuntuazioSlider.Value = 0;
+            BilaketaSarrera.Text = "";
+            PuntuazioGraduatzailea.Value = 0;
             PuntuazioEtiketa.Text = "0";
-            BilaketaMotaPicker.SelectedIndex = 4;
+            BilaketaMotaHautatzailea.SelectedIndex = DenakIndizea;
             hasieratuta = true;
 
+            // Genero-iragazkia aktibo bazegoen, kendu eta menuari abisatu.
             if (generoIragazkia != null)
             {
                 generoIragazkia = null;
@@ -81,8 +101,10 @@ public partial class BideojokoakBista : ContentView
         JokoakIragazi();
     }
 
-    // Genero-iragazkia ezartzen du (null = kendu) eta zerrenda berriro iragazten du.
-    // Ezkerreko menutik deitzen da.
+    /// <summary>
+    /// Genero-iragazkia ezartzen du eta zerrenda berriro iragazten du. Ezkerreko menutik deitzen da.
+    /// </summary>
+    /// <param name="generoa">Iragazteko generoa (null = iragazkia kendu).</param>
     public void GeneroaEzarri(string? generoa)
     {
         generoIragazkia = generoa;
@@ -90,27 +112,39 @@ public partial class BideojokoakBista : ContentView
         JokoakIragazi();
     }
 
-    // Goiko eskuineko genero-txapa erakutsi edo ezkutatzen du iragazkiaren arabera.
+    /// <summary>
+    /// Goiko eskuineko genero-txapa erakutsi edo ezkutatzen du iragazkiaren arabera.
+    /// </summary>
     private void GeneroTxapaEguneratu()
     {
         GeneroTxapa.IsVisible = generoIragazkia != null;
         GeneroTxapaTestua.Text = $"{generoIragazkia}   ✕";
     }
 
-    // Genero-txapan klik egitean, generoaren iragazkia kentzen du.
-    private void GeneroTxapa_Tapped(object sender, TappedEventArgs e)
+    /// <summary>
+    /// Genero-txapan klik egitean, generoaren iragazkia kentzen du eta menuari abisatzen dio.
+    /// </summary>
+    /// <param name="igorlea">Sakatutako txapa.</param>
+    /// <param name="e">Gertaeraren datuak (ez dira erabiltzen).</param>
+    private void GeneroTxapa_Sakatuta(object igorlea, TappedEventArgs e)
     {
         GeneroaEzarri(null);
         GeneroaAldatuta?.Invoke(null);
     }
 
-    // Sareta-zutabe kopurua zabaleraren arabera egokitzen du:
-    // txartel bakoitzak gutxi gorabehera 210 pixeleko zabalera izango du (gutxienez 2 zutabe).
-    private void JokoakCollectionView_SizeChanged(object sender, EventArgs e)
+    /// <summary>
+    /// Sareta-zutabe kopurua zabaleraren arabera egokitzen du: txartel bakoitzak
+    /// TxartelZabalera pixel inguru izango ditu, eta gutxienez 2 zutabe egongo dira.
+    /// </summary>
+    /// <param name="igorlea">Tamaina aldatu duen zerrenda.</param>
+    /// <param name="e">Gertaeraren datuak (ez dira erabiltzen).</param>
+    private void JokoZerrenda_TamainaAldatuta(object igorlea, EventArgs e)
     {
-        if (JokoakCollectionView.Width > 0 && JokoakCollectionView.ItemsLayout is GridItemsLayout diseinua)
+        if (JokoZerrenda.Width > 0 && JokoZerrenda.ItemsLayout is GridItemsLayout diseinua)
         {
-            int zutabeak = Math.Max(2, (int)(JokoakCollectionView.Width / 210));
+            int zutabeak = Math.Max(2, (int)(JokoZerrenda.Width / TxartelZabalera));
+
+            // Zutabe kopurua aldatu bada bakarrik eguneratzen da (sareta alferrik ez marrazteko).
             if (diseinua.Span != zutabeak)
             {
                 diseinua.Span = zutabeak;
@@ -118,41 +152,59 @@ public partial class BideojokoakBista : ContentView
         }
     }
 
-    // Bilaketa-testua edo bilaketa mota aldatzean zerrenda berriro iragazten du.
-    private void Iragazkia_Aldatu(object sender, EventArgs e)
+    /// <summary>
+    /// Bilaketa-testua edo bilaketa mota aldatzean zerrenda berriro iragazten du.
+    /// </summary>
+    /// <param name="igorlea">Aldatu den kontrola (sarrera edo hautatzailea).</param>
+    /// <param name="e">Gertaeraren datuak (ez dira erabiltzen).</param>
+    private void Iragazkia_Aldatu(object igorlea, EventArgs e)
     {
         JokoakIragazi();
     }
 
-    // Puntuazio-graduatzailea mugitzen ari den bitartean etiketa eguneratzen du soilik
-    // (balio biribildua), zerrenda ukitu gabe. Horrela graduatzailea leun mugitzen da,
-    // mugimendu bakoitzean sareta osoa birfiltratu beharrik gabe.
-    private void PuntuazioSlider_ValueChanged(object sender, ValueChangedEventArgs e)
+    /// <summary>
+    /// Puntuazio-graduatzailea mugitzen ari den bitartean etiketa eguneratzen du soilik
+    /// (balio biribildua), zerrenda ukitu gabe. Horrela graduatzailea leun mugitzen da,
+    /// mugimendu bakoitzean sareta osoa berriro iragazi beharrik gabe.
+    /// </summary>
+    /// <param name="igorlea">Puntuazio-graduatzailea.</param>
+    /// <param name="e">Balio zaharra eta berria.</param>
+    private void PuntuazioGraduatzailea_BalioaAldatuta(object igorlea, ValueChangedEventArgs e)
     {
         if (!hasieratuta) return;
         PuntuazioEtiketa.Text = Math.Round(e.NewValue).ToString();
     }
 
-    // Erabiltzaileak graduatzailea askatzean (saguaren botoia edo ukipena), orduan
-    // soilik iragazten ditu bideojokoak gutxieneko puntuazio berriarekin.
-    private void PuntuazioSlider_DragCompleted(object sender, EventArgs e)
+    /// <summary>
+    /// Erabiltzaileak graduatzailea askatzean (saguaren botoia edo ukipena), orduan
+    /// soilik iragazten ditu bideojokoak gutxieneko puntuazio berriarekin.
+    /// </summary>
+    /// <param name="igorlea">Puntuazio-graduatzailea.</param>
+    /// <param name="e">Gertaeraren datuak (ez dira erabiltzen).</param>
+    private void PuntuazioGraduatzailea_ArrastatzeaAmaituta(object igorlea, EventArgs e)
     {
         if (!hasieratuta) return;
         JokoakIragazi();
     }
 
-    // Bilaketa-testuaren, bilaketa motaren, generoaren eta gutxieneko puntuazioaren arabera
-    // bideojokoak iragazten ditu eta txartelen sareta eguneratzen du.
-    // Aurrez aukeratutako jokoa emaitzetan badago, aukeratuta mantentzen du;
-    // bestela, emaitzetako lehenengoa aukeratzen du.
+    /// <summary>
+    /// Bilaketa-testuaren, bilaketa motaren, generoaren eta gutxieneko puntuazioaren arabera
+    /// bideojokoak iragazten ditu eta txartelen sareta eguneratzen du.
+    /// Aurrez aukeratutako jokoa emaitzetan badago, aukeratuta mantentzen du;
+    /// bestela, emaitzetako lehenengoa aukeratzen du.
+    /// </summary>
     private void JokoakIragazi()
     {
         if (!hasieratuta) return;
 
-        string testua = (BilaketaEntry.Text ?? "").Trim();
-        string mota = BilaketaMotaPicker.SelectedItem as string ?? "Denak";
-        double gutxienekoa = lasterModua ? 0 : Math.Round(PuntuazioSlider.Value);
+        string testua = (BilaketaSarrera.Text ?? "").Trim();
+        string mota = BilaketaMotaHautatzailea.SelectedItem as string ?? "Denak";
 
+        // Laster moduan ez dago puntuazio-iragazkirik (gutxienekoa 0).
+        double gutxienekoa = lasterModua ? 0 : Math.Round(PuntuazioGraduatzailea.Value);
+
+        // Baldintza guztiak betetzen dituzten jokoak: atal egokikoak (argitaratuak edo ez),
+        // gutxieneko puntuazioa dutenak, genero egokikoak eta bilaketarekin bat datozenak.
         List<Bideojokoa> emaitza = DatuMotorra.Bideojokoak
             .Where(j => j.Argitaratuta != lasterModua
                         && j.Puntuazioa >= gutxienekoa
@@ -160,28 +212,35 @@ public partial class BideojokoakBista : ContentView
                         && TestuarekinBat(j, testua, mota))
             .ToList();
 
-        string kopurua = emaitza.Count == 1 ? "1 joko" : $"{emaitza.Count} joko";
+        string kopurua = $"{emaitza.Count} joko";
         JokoKopuruaEtiketa.Text = lasterModua ? $"{kopurua} · oraindik argitaratu gabe" : kopurua;
 
-        // ItemsSource aldatzean aukeraketa ezabatzen da; lehenago gorde behar dugu.
+        // ItemsSource aldatzean aukeraketa ezabatzen da; horregatik lehenago gordetzen dugu.
         Bideojokoa? berreskuratzekoa = aukeratutakoJokoa;
-        JokoakCollectionView.ItemsSource = emaitza;
+        JokoZerrenda.ItemsSource = emaitza;
 
         aukeratutakoJokoa = (berreskuratzekoa != null && emaitza.Contains(berreskuratzekoa))
             ? berreskuratzekoa
             : emaitza.FirstOrDefault();
 
-        JokoakCollectionView.SelectedItem = aukeratutakoJokoa;
+        // Aukeratutako jokoa saretan markatu eta ikusgai egon dadin korritu.
+        JokoZerrenda.SelectedItem = aukeratutakoJokoa;
         if (aukeratutakoJokoa != null)
         {
-            JokoakCollectionView.ScrollTo(aukeratutakoJokoa, position: ScrollToPosition.MakeVisible, animate: false);
+            JokoZerrenda.ScrollTo(aukeratutakoJokoa, position: ScrollToPosition.MakeVisible, animate: false);
         }
 
         XehetasunakEguneratu(aukeratutakoJokoa);
     }
 
-    // Joko bat bilaketa-testuarekin eta aukeratutako bilaketa motarekin bat datorren
-    // ala ez erabakitzen du. Testua hutsik badago, joko guztiak onartzen dira.
+    /// <summary>
+    /// Joko bat bilaketa-testuarekin eta aukeratutako bilaketa motarekin bat datorren erabakitzen du.
+    /// Bilaketak ez ditu maiuskulak eta minuskulak bereizten.
+    /// </summary>
+    /// <param name="jokoa">Aztertu beharreko jokoa.</param>
+    /// <param name="testua">Bilatu beharreko testua (hutsik egon daiteke).</param>
+    /// <param name="mota">Bilaketa mota: "Izena", "Garatzailea", "Generoa", "Plataforma" edo "Denak".</param>
+    /// <returns>True jokoa bilaketarekin bat badator edo testua hutsik badago; bestela, false.</returns>
     private bool TestuarekinBat(Bideojokoa jokoa, string testua, string mota)
     {
         if (testua.Length == 0) return true;
@@ -202,10 +261,14 @@ public partial class BideojokoakBista : ContentView
         };
     }
 
-    // Sareta aldatzean joko bat aukeratzen denean, bere informazioa erakusten du.
-    // Aukeraketa hutsa (zerrenda berrezartzean sortzen dena) ez da kontuan hartzen,
-    // JokoakIragazi metodoak berak kudeatzen baitu.
-    private void JokoakCollectionView_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    /// <summary>
+    /// Saretan joko bat aukeratzen denean, bere informazioa txartel nabarmenean erakusten du.
+    /// Aukeraketa hutsa (zerrenda berrezartzean sortzen dena) ez da kontuan hartzen,
+    /// JokoakIragazi metodoak berak kudeatzen baitu.
+    /// </summary>
+    /// <param name="igorlea">Jokoen zerrenda.</param>
+    /// <param name="e">Aukeraketa berria eta aurrekoa.</param>
+    private void JokoZerrenda_AukeraketaAldatuta(object igorlea, SelectionChangedEventArgs e)
     {
         Bideojokoa? berria = e.CurrentSelection.FirstOrDefault() as Bideojokoa;
         if (berria == null) return;
@@ -214,34 +277,46 @@ public partial class BideojokoakBista : ContentView
         XehetasunakEguneratu(aukeratutakoJokoa);
     }
 
-    // Jokoaren datuak hero-txartelean idazten ditu. Jokorik ez badago (null),
-    // txartela ezkutatzen du.
+    /// <summary>
+    /// Jokoaren datuak txartel nabarmenean idazten ditu. Jokorik ez badago, txartela ezkutatzen du.
+    /// </summary>
+    /// <param name="jokoa">Erakutsi beharreko jokoa (null = txartela ezkutatu).</param>
     private void XehetasunakEguneratu(Bideojokoa? jokoa)
     {
-        HeroTxartela.IsVisible = jokoa != null;
+        NabarmenTxartela.IsVisible = jokoa != null;
         if (jokoa == null) return;
 
         AzalaIrudia.Source = string.IsNullOrWhiteSpace(jokoa.Azala) ? null : ImageSource.FromFile(jokoa.Azala);
-        HeroGeneroa.Text = jokoa.Argitaratuta ? jokoa.Generoa.ToUpper() : $"{jokoa.Generoa.ToUpper()}  ·  LASTER";
+        NabarmenGeneroa.Text = jokoa.Argitaratuta ? jokoa.Generoa.ToUpper() : $"{jokoa.Generoa.ToUpper()}  ·  LASTER";
         IzenaEtiketa.Text = jokoa.Izena;
         GaratzaileaEtiketa.Text = jokoa.Garatzailea.Izena;
         DataEtiketa.Text = jokoa.ArgitalpenData.ToString("yyyy-MM-dd");
         PrezioaEtiketa.Text = jokoa.PrezioTestua;
-        PuntuazioaEtiketa.Text = jokoa.Argitaratuta ? $"★ {jokoa.Puntuazioa:0.0} / 10" : "—";
+
+        // Puntuatu gabeko jokoetan "—" erakusten da, izarrik gabe.
+        PuntuazioaEtiketa.Text = jokoa.Puntuatuta ? $"★ {jokoa.Puntuazioa:0.0} / 10" : "—";
         PuntuazioaEtiketa.TextColor = jokoa.PuntuazioKolorea;
         PlataformaEtiketa.Text = jokoa.PlataformenTestua;
     }
 
-    // Garatzailearen ondoko botoia: Garatzaileak bista irekitzeko eskatzen du,
-    // jokoaren garatzailea aukeratuta dagoela.
-    private void GaratzaileaBotoia_Clicked(object sender, EventArgs e)
+    /// <summary>
+    /// Garatzailearen ondoko botoia: Garatzaileak bista irekitzeko eskatzen dio orri nagusiari,
+    /// jokoaren garatzailea aukeratuta dagoela.
+    /// </summary>
+    /// <param name="igorlea">Sakatutako botoia.</param>
+    /// <param name="e">Gertaeraren datuak (ez dira erabiltzen).</param>
+    private void GaratzaileaBotoia_Klik(object igorlea, EventArgs e)
     {
         if (aukeratutakoJokoa == null) return;
         GaratzaileaIrekitzeko?.Invoke(aukeratutakoJokoa.Garatzailea);
     }
 
-    // Aukeratutako jokoa editatzeko formularioa irekitzeko eskatzen du.
-    private void EditatuBotoia_Clicked(object sender, EventArgs e)
+    /// <summary>
+    /// Editatu botoia: aukeratutako jokoa editatzeko formularioa irekitzeko eskatzen dio orri nagusiari.
+    /// </summary>
+    /// <param name="igorlea">Sakatutako botoia.</param>
+    /// <param name="e">Gertaeraren datuak (ez dira erabiltzen).</param>
+    private void EditatuBotoia_Klik(object igorlea, EventArgs e)
     {
         if (aukeratutakoJokoa == null) return;
         Editatzeko?.Invoke(aukeratutakoJokoa);
