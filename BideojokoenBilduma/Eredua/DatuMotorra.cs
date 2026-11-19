@@ -37,6 +37,12 @@ public static class DatuMotorra
     public static readonly List<Bideojokoa> Bideojokoak = new();
 
     /// <summary>
+    /// Paperontzia: erabiltzaileak ezabatutako jokoak. Hemendik berreskura daitezke, eta
+    /// DatuBerriakGehitu metodoak ez ditu berriro gehitzen (bestela ezabatutakoak berriro agertuko lirateke).
+    /// </summary>
+    public static readonly List<Bideojokoa> Paperontzia = new();
+
+    /// <summary>
     /// Datuak gordetzen diren JSON fitxategiaren bide osoa. Aplikazioaren datu-karpetan dago
     /// (Windows-en, %LOCALAPPDATA% barruan), eta aplikazioa ixtean ez da ezabatzen.
     /// </summary>
@@ -76,10 +82,24 @@ public static class DatuMotorra
         int garatzaileKopurua = Garatzaileak.Count;
         int jokoKopurua = Bideojokoak.Count;
 
+        // ----- Genero zuzenketak: lehen "Akzioa" zuten tiroketa-jokoak "Tiroketa" generora pasatzen dira -----
+        bool generoaAldatuta = false;
+        generoaAldatuta |= GeneroaZuzendu("Call of Duty: Modern Warfare 4", "Akzioa", "Tiroketa");
+        generoaAldatuta |= GeneroaZuzendu("Counter-Strike: Global Offensive", "Akzioa", "Tiroketa");
+
         // ----- Garatzaile berriak (lehendik badaude, daudenak erabiltzen dira) -----
         Garatzailea playground = GaratzaileaLortuEdoSortu("Playground Games", "Erresuma Batua", 2010, "https://playground-games.com");
         Garatzailea santaMonica = GaratzaileaLortuEdoSortu("Santa Monica Studio", "Estatu Batuak", 1999, "https://sms.playstation.com");
         Garatzailea capcom = GaratzaileaLortuEdoSortu("Capcom", "Japonia", 1979, "https://www.capcom.com");
+        Garatzailea dazedGames = GaratzaileaLortuEdoSortu("Dazed Games", "Suedia", 2024, "https://dazed.games");
+        Garatzailea supercell = GaratzaileaLortuEdoSortu("Supercell", "Finlandia", 2010, "https://supercell.com");
+        Garatzailea neversoft = GaratzaileaLortuEdoSortu("Neversoft", "Estatu Batuak", 1994, "https://www.neversoft.com");
+        Garatzailea valve = GaratzaileaLortuEdoSortu("Valve", "Estatu Batuak", 1996, "https://www.valvesoftware.com");
+        Garatzailea eaSports = GaratzaileaLortuEdoSortu("EA Sports", "Estatu Batuak", 1991, "https://www.ea.com/sports");
+        Garatzailea visualConcepts = GaratzaileaLortuEdoSortu("Visual Concepts", "Estatu Batuak", 1988, "https://www.vcentertainment.com");
+        Garatzailea kunos = GaratzaileaLortuEdoSortu("Kunos Simulazioni", "Italia", 2005, "https://www.kunos-simulazioni.com");
+        Garatzailea polyphony = GaratzaileaLortuEdoSortu("Polyphony Digital", "Japonia", 1998, "https://www.polyphony.co.jp");
+        Garatzailea ubisoftToronto = GaratzaileaLortuEdoSortu("Ubisoft Toronto", "Kanada", 2009, "https://toronto.ubisoft.com");
 
         // ----- Laster... ataleko joko berriak (prezioa eta puntuazioa oraindik zehaztu gabe) -----
         JokoaGehituEzBadago(JokoaSortu("Fable", "fable.jpg", new DateTime(2027, 2, 23), "RPG",
@@ -95,7 +115,43 @@ public static class DatuMotorra
             new() { "PC", "PlayStation 5", "Xbox Series X/S" }, capcom, 0, 0,
             prezioaZehaztuGabe: true, puntuazioaZehaztuGabe: true));
 
-        return Garatzaileak.Count != garatzaileKopurua || Bideojokoak.Count != jokoKopurua;
+        // ----- Argitaratutako joko berriak (genero hutsak betetzeko) -----
+        JokoaGehituEzBadago(JokoaSortu("How to Fish", "howtofish.jpg", new DateTime(2026, 8, 20), "Simulazioa",
+            new() { "PC" }, dazedGames, 7.99, 9.6));
+
+        // Clash of Clans eta Clash Royale doakoak dira (0 = doakoa).
+        JokoaGehituEzBadago(JokoaSortu("Clash of Clans", "clashofclans.jpg", new DateTime(2012, 8, 2), "Estrategia",
+            new() { "Mugikorra" }, supercell, 0, 7.4));
+
+        JokoaGehituEzBadago(JokoaSortu("Clash Royale", "clashroyale.jpg", new DateTime(2016, 3, 2), "Estrategia",
+            new() { "Mugikorra" }, supercell, 0, 8.6));
+
+        JokoaGehituEzBadago(JokoaSortu("Portal 2", "portal2.jpg", new DateTime(2011, 4, 19), "Puzzlea",
+            new() { "PC", "Nintendo Switch" }, valve, 9.75, 9.5));
+
+        // Guitar Hero III: zerrendako plataformetatik PC bakarrik dago (beste kontsolak zaharrak dira).
+        JokoaGehituEzBadago(JokoaSortu("Guitar Hero III: Legends of Rock", "guitarherolor.jpg", new DateTime(2007, 10, 28), "Musika",
+            new() { "PC" }, neversoft, 49.99, 8.5));
+
+        // ----- Borroka generoko jokoak -----
+        JokoaGehituEzBadago(JokoaSortu("UFC 6", "ufc6.jpg", new DateTime(2026, 6, 19), "Borroka",
+            new() { "PlayStation 5", "Xbox Series X/S" }, eaSports, 79.99, 8.1));
+
+        JokoaGehituEzBadago(JokoaSortu("WWE 2K26", "wwe2k26.jpg", new DateTime(2026, 3, 13), "Borroka",
+            new() { "PC", "PlayStation 5", "Xbox Series X/S", "Nintendo Switch 2" }, visualConcepts, 69.99, 8.0));
+
+        // ----- Lasterketak generoko jokoak -----
+        JokoaGehituEzBadago(JokoaSortu("Assetto Corsa", "assetocorsa.jpg", new DateTime(2014, 12, 19), "Lasterketak",
+            new() { "PC", "PlayStation 4", "Xbox One" }, kunos, 19.99, 8.5));
+
+        JokoaGehituEzBadago(JokoaSortu("Gran Turismo 7", "gt7.jpg", new DateTime(2022, 3, 4), "Lasterketak",
+            new() { "PlayStation 4", "PlayStation 5" }, polyphony, 79.99, 8.7));
+
+        // ----- Akzio-jokoak -----
+        JokoaGehituEzBadago(JokoaSortu("Watch Dogs: Legion", "wdlegion.jpg", new DateTime(2020, 10, 29), "Akzioa",
+            new() { "PC", "PlayStation 4", "PlayStation 5", "Xbox One", "Xbox Series X/S" }, ubisoftToronto, 59.99, 7.0));
+
+        return generoaAldatuta || Garatzaileak.Count != garatzaileKopurua || Bideojokoak.Count != jokoKopurua;
     }
 
     /// <summary>
@@ -118,11 +174,61 @@ public static class DatuMotorra
     }
 
     /// <summary>
-    /// Jokoa bildumara gehitzen du, izen bereko jokorik ez badago.
+    /// Izen jakin bateko jokoaren generoa aldatzen du, oraindik genero zaharra badu.
+    /// Erabiltzaileak eskuz beste genero bat jarri badio, ez da ezer ukitzen.
+    /// </summary>
+    /// <param name="izena">Aldatu beharreko jokoaren izena.</param>
+    /// <param name="generoZaharra">Ordezkatu beharreko generoa.</param>
+    /// <param name="generoBerria">Jokoari jarri beharreko genero berria.</param>
+    /// <returns>True generoa aldatu bada; bestela, false.</returns>
+    private static bool GeneroaZuzendu(string izena, string generoZaharra, string generoBerria)
+    {
+        Bideojokoa? jokoa = Bideojokoak.FirstOrDefault(j => j.Izena == izena);
+
+        // Jokoa ez badago edo generoa dagoeneko aldatuta badago, ez da ezer egiten.
+        if (jokoa == null || jokoa.Generoa != generoZaharra) return false;
+
+        jokoa.Generoa = generoBerria;
+        return true;
+    }
+
+    /// <summary>
+    /// Jokoa bildumatik kendu eta paperontzira eramaten du; ondoren aldaketak fitxategian gordetzen ditu.
+    /// Jokoa ez da betiko ezabatzen: paperontzitik berreskura daiteke.
+    /// </summary>
+    /// <param name="jokoa">Ezabatu beharreko jokoa.</param>
+    /// <returns>True ondo ezabatu eta gorde bada; bestela (jokoa ez zegoen edo gordetzean akatsa), false.</returns>
+    public static bool JokoaEzabatu(Bideojokoa jokoa)
+    {
+        if (!Bideojokoak.Remove(jokoa)) return false;
+
+        Paperontzia.Add(jokoa);
+        return Gorde();
+    }
+
+    /// <summary>
+    /// Paperontzian dagoen joko bat bildumara itzultzen du eta aldaketak fitxategian gordetzen ditu.
+    /// </summary>
+    /// <param name="jokoa">Berreskuratu beharreko jokoa (paperontzikoa).</param>
+    /// <returns>True ondo berreskuratu eta gorde bada; bestela (jokoa ez zegoen paperontzian edo gordetzean akatsa), false.</returns>
+    public static bool JokoaBerreskuratu(Bideojokoa jokoa)
+    {
+        if (!Paperontzia.Remove(jokoa)) return false;
+
+        Bideojokoak.Add(jokoa);
+        return Gorde();
+    }
+
+    /// <summary>
+    /// Jokoa bildumara gehitzen du, izen bereko jokorik ez badago eta erabiltzaileak
+    /// lehenago ezabatu ez badu (paperontzian ez badago).
     /// </summary>
     /// <param name="jokoa">Gehitu beharreko jokoa.</param>
     private static void JokoaGehituEzBadago(Bideojokoa jokoa)
     {
+        // Erabiltzaileak ezabatu badu (paperontzian badago), ez da berriro gehitzen.
+        if (Paperontzia.Any(j => j.Izena == jokoa.Izena)) return;
+
         if (!Bideojokoak.Any(j => j.Izena == jokoa.Izena))
         {
             Bideojokoak.Add(jokoa);
@@ -143,19 +249,8 @@ public static class DatuMotorra
             GordetakoDatuak datuak = new()
             {
                 Garatzaileak = Garatzaileak.ToList(),
-                Bideojokoak = Bideojokoak.Select(j => new GordetakoJokoa
-                {
-                    Izena = j.Izena,
-                    Azala = j.Azala,
-                    ArgitalpenData = j.ArgitalpenData,
-                    Generoa = j.Generoa,
-                    Plataformak = j.Plataformak,
-                    GaratzaileIzena = j.Garatzailea.Izena,
-                    Prezioa = j.Prezioa,
-                    PrezioaZehaztuGabe = j.PrezioaZehaztuGabe,
-                    Puntuazioa = j.Puntuazioa,
-                    PuntuazioaZehaztuGabe = j.PuntuazioaZehaztuGabe
-                }).ToList()
+                Bideojokoak = Bideojokoak.Select(GordetzekoFormatura).ToList(),
+                Paperontzia = Paperontzia.Select(GordetzekoFormatura).ToList()
             };
 
             string json = JsonSerializer.Serialize(datuak, JsonAukerak);
@@ -186,28 +281,12 @@ public static class DatuMotorra
 
             Garatzaileak.Clear();
             Bideojokoak.Clear();
+            Paperontzia.Clear();
             Garatzaileak.AddRange(datuak.Garatzaileak);
 
-            foreach (GordetakoJokoa gordetakoa in datuak.Bideojokoak)
-            {
-                // Garatzailea izenaren bidez bilatzen da; aurkitzen ez bada, jokoa ez da kargatzen.
-                Garatzailea? garatzailea = Garatzaileak.FirstOrDefault(g => g.Izena == gordetakoa.GaratzaileIzena);
-                if (garatzailea == null) continue;
-
-                Bideojokoak.Add(new Bideojokoa
-                {
-                    Izena = gordetakoa.Izena,
-                    Azala = gordetakoa.Azala,
-                    ArgitalpenData = gordetakoa.ArgitalpenData,
-                    Generoa = gordetakoa.Generoa,
-                    Plataformak = gordetakoa.Plataformak,
-                    Garatzailea = garatzailea,
-                    Prezioa = gordetakoa.Prezioa,
-                    PrezioaZehaztuGabe = gordetakoa.PrezioaZehaztuGabe,
-                    Puntuazioa = gordetakoa.Puntuazioa,
-                    PuntuazioaZehaztuGabe = gordetakoa.PuntuazioaZehaztuGabe
-                });
-            }
+            // Bildumako jokoak eta paperontzikoak kargatzen dira (garatzailea aurkitzen ez dutenak baztertuta).
+            Bideojokoak.AddRange(JokoakBerreraiki(datuak.Bideojokoak));
+            Paperontzia.AddRange(JokoakBerreraiki(datuak.Paperontzia ?? new List<GordetakoJokoa>()));
             return true;
         }
         catch (Exception)
@@ -215,8 +294,66 @@ public static class DatuMotorra
             // Fitxategia hondatuta badago, zerrendak hustu eta hasierako datuak erabiliko dira.
             Garatzaileak.Clear();
             Bideojokoak.Clear();
+            Paperontzia.Clear();
             return false;
         }
+    }
+
+    /// <summary>
+    /// Memoriako joko bat fitxategian gordetzeko formatura bihurtzen du. Garatzailearen objektu
+    /// osoaren ordez bere izena bakarrik gordetzen da, objektu bera bi aldiz ez idazteko.
+    /// </summary>
+    /// <param name="jokoa">Bihurtu beharreko jokoa.</param>
+    /// <returns>Datu berdinak dituen GordetakoJokoa objektua.</returns>
+    private static GordetakoJokoa GordetzekoFormatura(Bideojokoa jokoa)
+    {
+        return new GordetakoJokoa
+        {
+            Izena = jokoa.Izena,
+            Azala = jokoa.Azala,
+            ArgitalpenData = jokoa.ArgitalpenData,
+            Generoa = jokoa.Generoa,
+            Plataformak = jokoa.Plataformak,
+            GaratzaileIzena = jokoa.Garatzailea.Izena,
+            Prezioa = jokoa.Prezioa,
+            PrezioaZehaztuGabe = jokoa.PrezioaZehaztuGabe,
+            Puntuazioa = jokoa.Puntuazioa,
+            PuntuazioaZehaztuGabe = jokoa.PuntuazioaZehaztuGabe
+        };
+    }
+
+    /// <summary>
+    /// Fitxategitik irakurritako jokoak memoriako Bideojokoa objektu bihurtzen ditu.
+    /// Garatzailea izenaren bidez bilatzen da garatzaileen zerrendan; aurkitzen ez bada, jokoa baztertu egiten da.
+    /// </summary>
+    /// <param name="gordetakoak">Fitxategitik irakurritako jokoak.</param>
+    /// <returns>Berreraikitako jokoen zerrenda (garatzailerik gabekoak kanpoan).</returns>
+    private static List<Bideojokoa> JokoakBerreraiki(List<GordetakoJokoa> gordetakoak)
+    {
+        List<Bideojokoa> jokoak = new();
+
+        foreach (GordetakoJokoa gordetakoa in gordetakoak)
+        {
+            // Garatzailea izenaren bidez bilatzen da; aurkitzen ez bada, jokoa ez da kargatzen.
+            Garatzailea? garatzailea = Garatzaileak.FirstOrDefault(g => g.Izena == gordetakoa.GaratzaileIzena);
+            if (garatzailea == null) continue;
+
+            jokoak.Add(new Bideojokoa
+            {
+                Izena = gordetakoa.Izena,
+                Azala = gordetakoa.Azala,
+                ArgitalpenData = gordetakoa.ArgitalpenData,
+                Generoa = gordetakoa.Generoa,
+                Plataformak = gordetakoa.Plataformak,
+                Garatzailea = garatzailea,
+                Prezioa = gordetakoa.Prezioa,
+                PrezioaZehaztuGabe = gordetakoa.PrezioaZehaztuGabe,
+                Puntuazioa = gordetakoa.Puntuazioa,
+                PuntuazioaZehaztuGabe = gordetakoa.PuntuazioaZehaztuGabe
+            });
+        }
+
+        return jokoak;
     }
 
     /// <summary>
@@ -253,8 +390,8 @@ public static class DatuMotorra
         Bideojokoak.Add(JokoaSortu("The Last of Us", "thelastofus.jpg", new DateTime(2013, 6, 14), "Survival", new() { "PC", "PlayStation 4", "PlayStation 5" }, naughtyDog, 39.99, 9.5));
         Bideojokoak.Add(JokoaSortu("EA Sports FC 27", "fc27.jpg", new DateTime(2026, 9, 25), "Kirolak", new() { "PC", "PlayStation 5", "PlayStation 4", "Xbox Series X/S", "Xbox One", "Nintendo Switch", "Nintendo Switch 2" }, eaSports, 69.99, 7.5));
         Bideojokoak.Add(JokoaSortu("NBA 2K27", "nba2k27.jpg", new DateTime(2026, 9, 4), "Kirolak", new() { "PC", "PlayStation 5", "Xbox Series X/S", "Nintendo Switch 2" }, visualConcepts, 69.99, 7.8));
-        Bideojokoak.Add(JokoaSortu("Call of Duty: Modern Warfare 4", "codmw4.jpg", new DateTime(2026, 10, 23), "Akzioa", new() { "PC", "PlayStation 5", "Xbox Series X/S", "Nintendo Switch 2" }, infinityWard, 69.99, 8.6));
-        Bideojokoak.Add(JokoaSortu("Counter-Strike: Global Offensive", "csgo.jpg", new DateTime(2012, 8, 21), "Akzioa", new() { "PC" }, valve, 0, 8.3));
+        Bideojokoak.Add(JokoaSortu("Call of Duty: Modern Warfare 4", "codmw4.jpg", new DateTime(2026, 10, 23), "Tiroketa", new() { "PC", "PlayStation 5", "Xbox Series X/S", "Nintendo Switch 2" }, infinityWard, 69.99, 8.6));
+        Bideojokoak.Add(JokoaSortu("Counter-Strike: Global Offensive", "csgo.jpg", new DateTime(2012, 8, 21), "Tiroketa", new() { "PC" }, valve, 0, 8.3));
         Bideojokoak.Add(JokoaSortu("Euro Truck Simulator 2", "ets2.jpg", new DateTime(2012, 10, 19), "Simulazioa", new() { "PC" }, scsSoftware, 19.99, 8.0));
         Bideojokoak.Add(JokoaSortu("Marvel's Wolverine", "wolverine.jpg", new DateTime(2026, 9, 15), "Akzioa", new() { "PlayStation 5" }, insomniac, 69.99, 7.7));
 

@@ -1,0 +1,72 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<!--
+     PaperontziaBista: erabiltzaileak ezabatutako jokoak erakusten dituen bista.
+     Joko bakoitzaren txartelean "Berreskuratu" botoia dago, jokoa bildumara itzultzeko.
+     Ez dago betiko ezabatzeko aukerarik: jokoak paperontzian geratzen dira berreskuratu arte.
+     Logika C# fitxategian dago: PaperontziaBista.xaml.cs
+-->
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="BideojokoenBilduma.PaperontziaBista">
+
+    <!-- Grid nagusia bi errenkadatan: goiburua eta jokoen sareta (*, gainerako toki guztia) -->
+    <Grid RowDefinitions="Auto,*" Padding="28,24,28,0" RowSpacing="14">
+
+        <!-- 0. errenkada: izenburua eta paperontziko joko kopurua -->
+        <VerticalStackLayout Grid.Row="0" Spacing="0">
+            <Label Text="Paperontzia" FontSize="30" FontAttributes="Bold"
+                   TextColor="{StaticResource TestuNagusia}" />
+            <Label x:Name="JokoKopuruaEtiketa" FontSize="13"
+                   TextColor="{StaticResource TestuBigarrena}" />
+        </VerticalStackLayout>
+
+        <!-- 1. errenkada: ezabatutako jokoen txartelak.
+             SelectionMode="None": txartelak ez dira aukeratzen; ekintza bakarra Berreskuratu botoia da.
+             SizeChanged: leihoaren zabalera aldatzean zutabe kopurua egokitzen da -->
+        <CollectionView Grid.Row="1" x:Name="JokoZerrenda"
+                        SelectionMode="None"
+                        SizeChanged="JokoZerrenda_TamainaAldatuta">
+            <!-- Sareta bertikala: Span hasierako balioa da; kodeak egokitzen du leihoaren zabaleraren arabera -->
+            <CollectionView.ItemsLayout>
+                <GridItemsLayout Orientation="Vertical" Span="3"
+                                 HorizontalItemSpacing="16" VerticalItemSpacing="16" />
+            </CollectionView.ItemsLayout>
+
+            <!-- Paperontzia hutsik dagoenean erakusten den mezua -->
+            <CollectionView.EmptyView>
+                <Label Text="Paperontzia hutsik dago" HorizontalOptions="Center" Margin="0,40"
+                       TextColor="{StaticResource TestuBigarrena}" />
+            </CollectionView.EmptyView>
+
+            <!-- Ezabatutako joko bakoitzaren txartela (Bideojokoa objektuaren propietateekin lotuta) -->
+            <CollectionView.ItemTemplate>
+                <DataTemplate>
+                    <Border Style="{StaticResource JokoTxartela}">
+                        <!-- Hiru errenkada: azala (220 pixel), izena eta azpititulua, eta Berreskuratu botoia -->
+                        <Grid RowDefinitions="220,Auto,Auto">
+                            <!-- Azala: Opacity="0.6" ezabatuta dagoela adierazteko (pixka bat gardena) -->
+                            <Image Source="{Binding Azala}" Aspect="AspectFill" Opacity="0.6"
+                                   BackgroundColor="{StaticResource TxartelaArgia}" />
+
+                            <!-- Izena (lerro bakarra) eta azpititulua (generoa eta urtea) -->
+                            <VerticalStackLayout Grid.Row="1" Padding="14,10,14,6" Spacing="2">
+                                <Label Text="{Binding Izena}" FontAttributes="Bold" FontSize="15"
+                                       TextColor="{StaticResource TestuNagusia}"
+                                       MaxLines="1" LineBreakMode="TailTruncation" />
+                                <Label Text="{Binding Azpititulua}" FontSize="12"
+                                       TextColor="{StaticResource TestuBigarrena}" />
+                            </VerticalStackLayout>
+
+                            <!-- Berreskuratu botoia: jokoa bildumara itzultzen du (kodean, BindingContext-etik
+                                 jakiten da zein joko den) -->
+                            <Button Grid.Row="2" Text="Berreskuratu" Style="{StaticResource BotoiNagusia}"
+                                    Margin="14,0,14,14" HeightRequest="32" MinimumHeightRequest="32"
+                                    Padding="16,0" FontSize="12"
+                                    Clicked="BerreskuratuBotoia_Klik" />
+                        </Grid>
+                    </Border>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+    </Grid>
+</ContentView>

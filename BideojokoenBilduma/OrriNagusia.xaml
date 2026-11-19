@@ -1,4 +1,12 @@
 ﻿<?xml version="1.0" encoding="utf-8" ?>
+<!--
+     OrriNagusia: aplikazioaren orri nagusia (ContentPage bakarra).
+     - Ezkerrean nabigazio-menua dago eta eskuinean edukiaren eremua.
+     - Edukiak sei bista ditu (ContentView) elkarren gainean jarrita; aldi bakoitzean bakarra dago ikusgai.
+     - xmlns:local izen-espazioari esker, bista horiek XAML-an erabil daitezke (local:BideojokoakBista...).
+     - SizeChanged: leihoaren tamaina aldatzean menua zabaldu edo uzkurtzen da (Orria_TamainaAldatuta).
+     - Logika C# fitxategian dago: OrriNagusia.xaml.cs
+-->
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:local="clr-namespace:BideojokoenBilduma"
@@ -6,22 +14,27 @@
              Title="Bideojokoen Bilduma"
              SizeChanged="Orria_TamainaAldatuta">
 
-    <!-- Bi zutabe: ezkerrean menua (zabalera finkoa) eta eskuinean edukia (gainerako tokia) -->
+    <!-- Bi zutabe: ezkerrean menua (Auto: bere edukiaren zabalera hartzen du) eta
+         eskuinean edukia (*: gainerako toki guztia) -->
     <Grid ColumnDefinitions="Auto,*">
 
         <!-- ===== EZKERREKO MENUA (Steam / Epic Games estilokoa) ===== -->
         <Border x:Name="AlboMenua" Grid.Column="0" WidthRequest="250"
                 BackgroundColor="{StaticResource AlboMenua}"
                 StrokeShape="Rectangle" StrokeThickness="0" Padding="0">
+            <!-- Menuaren barruko Grid-a bost errenkadatan banatuta dago: logotipoa, nabigazioa,
+                 generoen izenburua, generoen zerrenda (* errenkada: gainerako toki guztia hartzen du) eta oina -->
             <Grid RowDefinitions="Auto,Auto,Auto,*,Auto" Padding="14,22,14,16" RowSpacing="6">
 
                 <!-- 0. errenkada: logotipoa -->
                 <Grid Grid.Row="0" ColumnDefinitions="Auto,*" ColumnSpacing="12" Margin="2,0,0,22">
+                    <!-- Logotipoa: "B" letra duen koadro more borobildua -->
                     <Border WidthRequest="42" HeightRequest="42" Padding="0" StrokeThickness="0"
                             StrokeShape="RoundRectangle 13" BackgroundColor="{StaticResource Azentua}">
                         <Label Text="B" FontSize="22" FontAttributes="Bold" TextColor="White"
                                HorizontalOptions="Center" VerticalOptions="Center" />
                     </Border>
+                    <!-- Logotipoaren testua; menua uzkurtzen denean ezkutatu egiten da (LogoTestua.IsVisible) -->
                     <VerticalStackLayout x:Name="LogoTestua" Grid.Column="1" VerticalOptions="Center" Spacing="0">
                         <Label Text="BILDUMA" FontSize="16" FontAttributes="Bold" CharacterSpacing="2"
                                TextColor="{StaticResource TestuNagusia}" />
@@ -29,9 +42,13 @@
                     </VerticalStackLayout>
                 </Grid>
 
-                <!-- 1. errenkada: nabigazio-elementuak (ikonoa + testua) -->
+                <!-- 1. errenkada: nabigazio-elementuak (ikonoa + testua).
+                     Elementu bakoitza Border bat da (MenuElementua estiloarekin) eta barruan Grid bat du:
+                     ezkerrean ikonoa (30 pixeleko zutabea) eta eskuinean testua (*).
+                     TapGestureRecognizer-ak klik egitean dagokion gertaera exekutatzen du (..._Sakatuta). -->
                 <VerticalStackLayout Grid.Row="1" Spacing="4">
 
+                    <!-- Bideojokoak: argitaratutako joko guztiak erakusten ditu -->
                     <Border x:Name="MenuBideojokoak" Style="{StaticResource MenuElementua}">
                         <Border.GestureRecognizers>
                             <TapGestureRecognizer Tapped="MenuBideojokoak_Sakatuta" />
@@ -42,6 +59,7 @@
                         </Grid>
                     </Border>
 
+                    <!-- Laster...: oraindik argitaratu gabeko jokoak erakusten ditu (etorkizuneko argitalpen-data dutenak) -->
                     <Border x:Name="MenuLaster" Style="{StaticResource MenuElementua}">
                         <Border.GestureRecognizers>
                             <TapGestureRecognizer Tapped="MenuLaster_Sakatuta" />
@@ -52,6 +70,7 @@
                         </Grid>
                     </Border>
 
+                    <!-- Garatzaileak: garatzaileen taula eta bakoitzaren jokoak erakusten ditu -->
                     <Border x:Name="MenuGaratzaileak" Style="{StaticResource MenuElementua}">
                         <Border.GestureRecognizers>
                             <TapGestureRecognizer Tapped="MenuGaratzaileak_Sakatuta" />
@@ -62,6 +81,7 @@
                         </Grid>
                     </Border>
 
+                    <!-- Joko berria: joko bat sortzeko formularioa irekitzen du -->
                     <Border x:Name="MenuJokoBerria" Style="{StaticResource MenuElementua}">
                         <Border.GestureRecognizers>
                             <TapGestureRecognizer Tapped="MenuJokoBerria_Sakatuta" />
@@ -72,6 +92,7 @@
                         </Grid>
                     </Border>
 
+                    <!-- Garatzaile berria: garatzaile bat sortzeko formularioa irekitzen du -->
                     <Border x:Name="MenuGaratzaileBerria" Style="{StaticResource MenuElementua}">
                         <Border.GestureRecognizers>
                             <TapGestureRecognizer Tapped="MenuGaratzaileBerria_Sakatuta" />
@@ -79,6 +100,17 @@
                         <Grid ColumnDefinitions="30,*">
                             <Label Text="🏗️" FontSize="18" HorizontalOptions="Center" VerticalOptions="Center" />
                             <Label Grid.Column="1" Text="Garatzaile berria" FontSize="14" VerticalOptions="Center" />
+                        </Grid>
+                    </Border>
+
+                    <!-- Paperontzia: ezabatutako jokoak erakusten ditu, berreskuratu ahal izateko -->
+                    <Border x:Name="MenuPaperontzia" Style="{StaticResource MenuElementua}">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Tapped="MenuPaperontzia_Sakatuta" />
+                        </Border.GestureRecognizers>
+                        <Grid ColumnDefinitions="30,*">
+                            <Label Text="🗑️" FontSize="18" HorizontalOptions="Center" VerticalOptions="Center" />
+                            <Label Grid.Column="1" Text="Paperontzia" FontSize="14" VerticalOptions="Center" />
                         </Grid>
                     </Border>
                 </VerticalStackLayout>
@@ -103,13 +135,22 @@
         <BoxView Grid.Column="0" WidthRequest="1" HorizontalOptions="End"
                  BackgroundColor="{StaticResource Ertza}" />
 
-        <!-- ===== EDUKIAREN EREMUA: bost bistak elkarren gainean, bakarra ikusgai ===== -->
+        <!-- ===== EDUKIAREN EREMUA: sei bistak elkarren gainean, bakarra ikusgai =====
+             Grid-eko gelaxka berean jarrita daudenez, elkarren gainean agertzen dira.
+             IsVisible="False" dutenak ezkutatuta daude; kodeak (BistaErakutsi) aldatzen du zein dagoen ikusgai. -->
         <Grid Grid.Column="1">
+            <!-- Bideojokoak: argitaratutako jokoak (hasieran ikusgai dagoen bista bakarra) -->
             <local:BideojokoakBista x:Name="BideojokoakBista" />
+            <!-- Laster...: BideojokoakBista bera, baina LasterModua="True" denez argitaratu gabeko jokoak erakusten ditu -->
             <local:BideojokoakBista x:Name="LasterBista" LasterModua="True" IsVisible="False" />
+            <!-- Garatzaileen taula eta aukeratutako garatzailearen xehetasunak -->
             <local:GaratzaileakBista x:Name="GaratzaileakBista" IsVisible="False" />
+            <!-- Joko bat sortu edo editatzeko formularioa -->
             <local:BideojokoFormularioBista x:Name="FormularioBista" IsVisible="False" />
+            <!-- Garatzaile berria sortzeko formularioa -->
             <local:GaratzaileFormularioBista x:Name="GaratzaileFormularioBista" IsVisible="False" />
+            <!-- Paperontzia: ezabatutako jokoak, berreskuratzeko botoiarekin -->
+            <local:PaperontziaBista x:Name="PaperontziaBista" IsVisible="False" />
         </Grid>
     </Grid>
 </ContentPage>

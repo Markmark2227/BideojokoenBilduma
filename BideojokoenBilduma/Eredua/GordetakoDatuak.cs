@@ -11,6 +11,12 @@ public class GordetakoDatuak
 
     /// <summary>Bildumako bideojoko guztiak, gordetzeko formatuan.</summary>
     public List<GordetakoJokoa> Bideojokoak { get; set; } = new();
+
+    /// <summary>
+    /// Paperontzian dauden jokoak (erabiltzaileak ezabatutakoak). Datu guztiekin gordetzen dira,
+    /// geroago berreskuratu ahal izateko. Fitxategi zaharretan ez dago zerrenda hau (hutsik kargatzen da).
+    /// </summary>
+    public List<GordetakoJokoa> Paperontzia { get; set; } = new();
 }
 
 /// <summary>

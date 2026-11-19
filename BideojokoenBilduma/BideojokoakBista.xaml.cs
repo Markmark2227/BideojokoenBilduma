@@ -13,6 +13,9 @@ public partial class BideojokoakBista : ContentView
     /// <summary>Editatu botoia sakatzean jaurtitzen da (aukeratutako jokoa bidaltzen du).</summary>
     public event Action<Bideojokoa>? Editatzeko;
 
+    /// <summary>Ezabatu botoia sakatzean jaurtitzen da (ezabatu beharreko jokoa bidaltzen du).</summary>
+    public event Action<Bideojokoa>? Ezabatzeko;
+
     /// <summary>Genero-iragazkia bista barrutik aldatzen denean jaurtitzen da (txapa kentzean), menua eguneratzeko.</summary>
     public event Action<string?>? GeneroaAldatuta;
 
@@ -320,5 +323,17 @@ public partial class BideojokoakBista : ContentView
     {
         if (aukeratutakoJokoa == null) return;
         Editatzeko?.Invoke(aukeratutakoJokoa);
+    }
+
+    /// <summary>
+    /// Ezabatu botoia: aukeratutako jokoa ezabatzeko eskatzen dio orri nagusiari.
+    /// Baieztapen-mezua eta ezabaketa bera orri nagusiak egiten ditu.
+    /// </summary>
+    /// <param name="igorlea">Sakatutako botoia.</param>
+    /// <param name="e">Gertaeraren datuak (ez dira erabiltzen).</param>
+    private void EzabatuBotoia_Klik(object igorlea, EventArgs e)
+    {
+        if (aukeratutakoJokoa == null) return;
+        Ezabatzeko?.Invoke(aukeratutakoJokoa);
     }
 }

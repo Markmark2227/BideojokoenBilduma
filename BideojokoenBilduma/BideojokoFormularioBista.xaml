@@ -1,8 +1,15 @@
 ﻿<?xml version="1.0" encoding="utf-8" ?>
+<!--
+     BideojokoFormularioBista: joko berri bat sortzeko (edo lehendik dagoena editatzeko) formularioa.
+     Eremu guztiak zuzenak direnean bakarrik aktibatzen da "Gorde" botoia (Balidatu metodoa).
+     Logika C# fitxategian dago: BideojokoFormularioBista.xaml.cs
+-->
 <ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              x:Class="BideojokoenBilduma.BideojokoFormularioBista">
 
+    <!-- ScrollView: formularioa pantaila baino luzeagoa bada, korritu daiteke.
+         MaximumWidthRequest="760" eta Center: eremuak ez dira gehiegi zabaltzen, erdian geratzen dira -->
     <ScrollView>
         <VerticalStackLayout Padding="28,24,28,28" Spacing="14" MaximumWidthRequest="760"
                              HorizontalOptions="Center">
@@ -42,6 +49,7 @@
                 </Border>
             </VerticalStackLayout>
 
+            <!-- Bi zutabe berdin: argitalpen-data (ezkerrean) eta generoa (eskuinean) -->
             <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
                 <VerticalStackLayout Spacing="4">
                     <Label Text="Argitalpen-data *" Style="{StaticResource XehetasunIzena}" />
@@ -87,6 +95,8 @@
                 </Border>
             </VerticalStackLayout>
 
+            <!-- Bi zutabe berdin: prezioa eta puntuazioa, bakoitza bere "zehaztu gabe" laukiarekin.
+                 Keyboard="Numeric": sakelako pantailetan zenbaki-teklatua erakusten da -->
             <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
                 <VerticalStackLayout Spacing="4">
                     <Label Text="Prezioa (€) *" Style="{StaticResource XehetasunIzena}" />
@@ -119,6 +129,9 @@
             <!-- Plataformak: plataforma bakoitzeko txapa bat, kontrol-lauki batekin -->
             <VerticalStackLayout Spacing="6">
                 <Label Text="Plataformak * (gutxienez bat)" Style="{StaticResource XehetasunIzena}" />
+                <!-- FlexLayout Wrap: txapak lerro berrira pasatzen dira tokirik ez dagoenean.
+                     BindableLayout.ItemTemplate-k PlataformaAukera bakoitzeko txapa bat sortzen du
+                     (zerrenda kodetik ezartzen da); CheckBox-ak Aukeratuta propietatearekin lotuta dago -->
                 <FlexLayout x:Name="PlataformenEdukiontzia" Wrap="Wrap" Direction="Row">
                     <BindableLayout.ItemTemplate>
                         <DataTemplate>
@@ -134,8 +147,11 @@
                 </FlexLayout>
             </VerticalStackLayout>
 
+            <!-- Balidazio-akatsaren mezua (dena zuzena bada, hutsik dago eta ez da ezer ikusten) -->
             <Label x:Name="ErroreEtiketa" TextColor="{StaticResource Errorea}" FontSize="13" />
 
+            <!-- Botoiak: Gorde desgaituta hasten da eta kodeak aktibatzen du eremu guztiak zuzenak direnean;
+                 Utzi botoiak aldaketak baztertu eta aurreko bistara itzultzen da -->
             <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
                 <Button x:Name="GordeBotoia" Text="Gorde" IsEnabled="False"
                         Style="{StaticResource BotoiNagusia}" Clicked="GordeBotoia_Klik" />

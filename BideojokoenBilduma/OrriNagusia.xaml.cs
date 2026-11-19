@@ -1,8 +1,8 @@
 ﻿namespace BideojokoenBilduma;
 
 /// <summary>
-/// Orri nagusia: ezkerreko menua eta eduki-eremua. Bost bistak (Bideojokoak, Laster...,
-/// Garatzaileak, joko-formularioa eta garatzaile-formularioa) eduki-eremuan daude elkarren gainean; une bakoitzean bat
+/// Orri nagusia: ezkerreko menua eta eduki-eremua. Sei bistak (Bideojokoak, Laster...,
+/// Garatzaileak, joko-formularioa, garatzaile-formularioa eta Paperontzia) eduki-eremuan daude elkarren gainean; une bakoitzean bat
 /// bakarrik dago ikusgai. Bistak ez dira elkarren artean zuzenean ezagutzen: gertaeren bidez
 /// abisatzen diote orri honi, eta orriak erabakitzen du zein bista erakutsi.
 /// </summary>
@@ -20,7 +20,7 @@ public partial class OrriNagusia : ContentPage
     /// <summary>Menua zabalduta dagoen ala ez (null = oraindik ez da kalkulatu).</summary>
     private bool? menuaZabalduta = null;
 
-    /// <summary>Menuko nabigazio-elementuak (Bideojokoak, Laster..., Garatzaileak, Joko berria, Garatzaile berria).</summary>
+    /// <summary>Menuko nabigazio-elementuak (Bideojokoak, Laster..., Garatzaileak, Joko berria, Garatzaile berria, Paperontzia).</summary>
     private readonly List<Border> menuElementuak;
 
     /// <summary>Formularioan editatzen ari den jokoa (alta bada, null). Gorde edo utzi ondoren itzultzeko erabiltzen da.</summary>
@@ -37,18 +37,20 @@ public partial class OrriNagusia : ContentPage
     {
         InitializeComponent();
 
-        menuElementuak = new List<Border> { MenuBideojokoak, MenuLaster, MenuGaratzaileak, MenuJokoBerria, MenuGaratzaileBerria };
+        menuElementuak = new List<Border> { MenuBideojokoak, MenuLaster, MenuGaratzaileak, MenuJokoBerria, MenuGaratzaileBerria, MenuPaperontzia };
 
         GeneroakSortu();
 
         // Bideojokoak bistatik: garatzailearen botoia, editatu botoia eta generoaren txapa.
         BideojokoakBista.GaratzaileaIrekitzeko += garatzailea => GaratzaileakErakutsi(garatzailea);
         BideojokoakBista.Editatzeko += jokoa => FormularioaErakutsi(jokoa);
+        BideojokoakBista.Ezabatzeko += jokoa => JokoaEzabatu(jokoa);
         BideojokoakBista.GeneroaAldatuta += generoa => GeneroaMarkatu(generoa);
 
         // Laster... bistatik: garatzailearen botoia eta editatu botoia.
         LasterBista.GaratzaileaIrekitzeko += garatzailea => GaratzaileakErakutsi(garatzailea);
         LasterBista.Editatzeko += jokoa => FormularioaErakutsi(jokoa);
+        LasterBista.Ezabatzeko += jokoa => JokoaEzabatu(jokoa);
 
         // Garatzaileak bistatik: joko baten gaineko klik bikoitza.
         GaratzaileakBista.JokoaIrekitzeko += jokoa => JokoaIreki(jokoa);
@@ -60,6 +62,9 @@ public partial class OrriNagusia : ContentPage
         // Garatzaile berriaren formulariotik: gordetzean garatzailea erakutsi; uztean garatzaileetara itzuli.
         GaratzaileFormularioBista.Gordeta += garatzailea => GaratzaileakErakutsi(garatzailea);
         GaratzaileFormularioBista.Utzita += () => GaratzaileakErakutsi();
+
+        // Paperontzitik: joko bat berreskuratzean, menuko kopuruak eguneratzen dira (bista berean jarraituz).
+        PaperontziaBista.Berreskuratuta += jokoa => BistaErakutsi(PaperontziaBista);
 
         GeneroaMarkatu(null);
         BildumaErakutsi();
@@ -201,7 +206,7 @@ public partial class OrriNagusia : ContentPage
     }
 
     /// <summary>
-    /// Bost bistetatik bakarra uzten du ikusgai eta menuaren oineko kopuruak eguneratzen ditu.
+    /// Sei bistetatik bakarra uzten du ikusgai eta menuaren oineko kopuruak eguneratzen ditu.
     /// </summary>
     /// <param name="bista">Erakutsi behar den bista.</param>
     private void BistaErakutsi(View bista)
@@ -211,6 +216,7 @@ public partial class OrriNagusia : ContentPage
         GaratzaileakBista.IsVisible = bista == GaratzaileakBista;
         FormularioBista.IsVisible = bista == FormularioBista;
         GaratzaileFormularioBista.IsVisible = bista == GaratzaileFormularioBista;
+        PaperontziaBista.IsVisible = bista == PaperontziaBista;
 
         JokoKopuruaEtiketa.Text = $"{DatuMotorra.Bideojokoak.Count} joko · {DatuMotorra.Garatzaileak.Count} garatzaile";
     }
@@ -251,6 +257,38 @@ public partial class OrriNagusia : ContentPage
         else
         {
             LasterErakutsi(jokoa);
+        }
+    }
+
+    /// <summary>
+    /// Joko bat ezabatzen du, erabiltzaileari baieztapena eskatu ondoren.
+    /// Baieztatzen badu, jokoa paperontzira eraman eta fitxategian gordetzen da; ondoren,
+    /// jokoa zegoen bista (Bideojokoak edo Laster...) eta menuko kopuruak eguneratzen dira.
+    /// </summary>
+    /// <param name="jokoa">Ezabatu beharreko jokoa.</param>
+    private async void JokoaEzabatu(Bideojokoa jokoa)
+    {
+        // Baieztapen-mezua: "Ezabatu" sakatzen badu true itzultzen da; "Utzi" sakatzen badu, false.
+        bool baieztatuta = await DisplayAlertAsync(
+            "Jokoa ezabatu",
+            $"Ziur zaude \"{jokoa.Izena}\" ezabatu nahi duzula? Paperontzitik berreskura dezakezu.",
+            "Ezabatu",
+            "Utzi");
+        if (!baieztatuta) return;
+
+        // Ezabatu aurretik gordetzen da zein ataletan zegoen, atal horretara itzultzeko.
+        bool argitaratuta = jokoa.Argitaratuta;
+        DatuMotorra.JokoaEzabatu(jokoa);
+
+        // Bista berriro erakusteak zerrenda eta kopuruak eguneratzen ditu; ezabatutako jokoa
+        // jada ez dagoenez, zerrendako lehen jokoa aukeratzen da automatikoki.
+        if (argitaratuta)
+        {
+            BildumaErakutsi();
+        }
+        else
+        {
+            LasterErakutsi();
         }
     }
 
@@ -342,5 +380,23 @@ public partial class OrriNagusia : ContentPage
     private void MenuGaratzaileBerria_Sakatuta(object igorlea, TappedEventArgs e)
     {
         GaratzaileFormularioaErakutsi();
+    }
+
+    /// <summary>
+    /// Paperontzia bista erakusten du (ezabatutako jokoak) eta menuan "Paperontzia" markatzen du.
+    /// </summary>
+    private void PaperontziaErakutsi()
+    {
+        MenuaMarkatu(MenuPaperontzia);
+        BistaErakutsi(PaperontziaBista);
+        PaperontziaBista.Erakutsi();
+    }
+
+    /// <summary>Menuko "Paperontzia" elementuan klik egitean, ezabatutako jokoen bista irekitzen du.</summary>
+    /// <param name="igorlea">Sakatutako menu-elementua.</param>
+    /// <param name="e">Gertaeraren datuak (ez dira erabiltzen).</param>
+    private void MenuPaperontzia_Sakatuta(object igorlea, TappedEventArgs e)
+    {
+        PaperontziaErakutsi();
     }
 }

@@ -1,13 +1,23 @@
 ﻿<?xml version="1.0" encoding="UTF-8" ?>
+<!--
+     App.xaml: aplikazioaren baliabide orokorrak.
+     Hemen definitutako estiloak (x:Key duten guztiak) edozein bistatik erabil daitezke
+     Style="{StaticResource GakoIzena}" idatzita. Koloreak Colors.xaml fitxategian daude.
+-->
 <Application xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              x:Class="BideojokoenBilduma.App">
     <Application.Resources>
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
+                <!-- Kanpoko baliabide-fitxategiak batzen dira: lehenengo koloreak eta gero kontrol lehenetsien estiloak -->
                 <ResourceDictionary Source="Resources/Styles/Colors.xaml" />
                 <ResourceDictionary Source="Resources/Styles/Styles.xaml" />
             </ResourceDictionary.MergedDictionaries>
+
+            <!-- ===== Aplikazioaren estilo propioak =====
+                 Style bakoitzak TargetType du (zein kontrol motari aplika dakiokeen) eta x:Key bat (izena).
+                 Setter bakoitzak propietate bat finkatzen du; StaticResource-k Colors.xaml-ko koloreak hartzen ditu. -->
 
             <!-- Atal-izenburuetarako estiloa -->
             <Style x:Key="IzenburuEtiketa" TargetType="Label">
@@ -81,6 +91,7 @@
                 <Setter Property="TextColor" Value="White" />
                 <Setter Property="CornerRadius" Value="12" />
                 <Setter Property="Padding" Value="18,8" />
+                <!-- Egoera bisualak: botoia desgaituta dagoenean (IsEnabled=False) kolore grisaxkak erabiltzen dira -->
                 <Setter Property="VisualStateManager.VisualStateGroups">
                     <VisualStateGroupList>
                         <VisualStateGroup x:Name="CommonStates">

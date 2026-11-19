@@ -1,8 +1,15 @@
 ﻿<?xml version="1.0" encoding="utf-8" ?>
+<!--
+     GaratzaileakBista: garatzaileen taula (sareta) eta aukeratutako garatzailearen xehetasunak erakusten dituen bista.
+     Behean, garatzaile horrek garatutako jokoak daude (klik bikoitzarekin jokoa irekitzen da).
+     Logika C# fitxategian dago: GaratzaileakBista.xaml.cs
+-->
 <ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              x:Class="BideojokoenBilduma.GaratzaileakBista">
 
+    <!-- Grid nagusia bost errenkadatan: izenburua, garatzaileen taula, xehetasunak, atalaren izenburua eta
+         jokoen zerrenda (azken errenkada, *, gainerako toki guztia hartzen du) -->
     <Grid RowDefinitions="Auto,Auto,Auto,Auto,*" Padding="28,24,28,0" RowSpacing="14">
 
         <!-- 0. errenkada: izenburua -->
@@ -13,19 +20,23 @@
                    TextColor="{StaticResource TestuBigarrena}" />
         </VerticalStackLayout>
 
-        <!-- 1. errenkada: garatzaileen txartelak (alboka mugitzen den zerrenda) -->
+        <!-- 1. errenkada: garatzaileen txartelak (taula itxurako sareta; guztiak ikusgai).
+             SelectionMode="Single": garatzaile bat aukeratzean beheko xehetasunak eta jokoak eguneratzen dira.
+             SizeChanged: leihoaren zabalera aldatzean zutabe kopurua egokitzen da -->
         <CollectionView Grid.Row="1" x:Name="GaratzaileZerrenda"
                         SelectionMode="Single"
                         SelectionChanged="GaratzaileZerrenda_AukeraketaAldatuta"
                         SizeChanged="GaratzaileZerrenda_TamainaAldatuta">
             <CollectionView.ItemsLayout>
-                <!-- Taula itxurako sareta: garatzaile guztiak ikusgai, korritu beharrik gabe -->
+                <!-- Taula itxurako sareta: garatzaile guztiak ikusgai, korritu beharrik gabe.
+                     Span hasierako balioa da; kodeak aldatzen du zabaleraren arabera (GaratzaileZerrenda_TamainaAldatuta) -->
                 <GridItemsLayout Orientation="Vertical" Span="4"
                                  HorizontalItemSpacing="12" VerticalItemSpacing="12" />
             </CollectionView.ItemsLayout>
             <CollectionView.ItemTemplate>
                 <DataTemplate>
                     <Border Style="{StaticResource JokoTxartela}" Padding="16,14">
+                        <!-- Aukeratutako txartelak ertz more lodiagoa izango du (Selected egoera) -->
                         <VisualStateManager.VisualStateGroups>
                             <VisualStateGroup x:Name="CommonStates">
                                 <VisualState x:Name="Normal" />
@@ -38,6 +49,7 @@
                             </VisualStateGroup>
                         </VisualStateManager.VisualStateGroups>
 
+                        <!-- Bi zutabe: ezkerrean avatarra (Auto) eta eskuinean izena eta herrialdea (*) -->
                         <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12" VerticalOptions="Center">
                             <!-- Avatarra: izenaren lehen letra -->
                             <Border WidthRequest="42" HeightRequest="42" Padding="0" StrokeThickness="0"
@@ -57,7 +69,7 @@
             </CollectionView.ItemTemplate>
         </CollectionView>
 
-        <!-- 2. errenkada: aukeratutako garatzailearen xehetasunak -->
+        <!-- 2. errenkada: aukeratutako garatzailearen xehetasunak (txartel nabarmena, atzeko gradientearekin) -->
         <Border Grid.Row="2" Padding="26,22" StrokeShape="RoundRectangle 24"
                 Stroke="{StaticResource Ertza}" StrokeThickness="1">
             <Border.Background>
@@ -67,6 +79,7 @@
                 </LinearGradientBrush>
             </Border.Background>
 
+            <!-- Bi zutabe: ezkerrean avatar handia (izenaren lehen letra) eta eskuinean datuak -->
             <Grid ColumnDefinitions="Auto,*" ColumnSpacing="22">
                 <Border WidthRequest="76" HeightRequest="76" Padding="0" StrokeThickness="0"
                         StrokeShape="RoundRectangle 22" BackgroundColor="{StaticResource Azentua}"
@@ -79,6 +92,7 @@
                     <Label x:Name="IzenaEtiketa" FontSize="28" FontAttributes="Bold"
                            TextColor="{StaticResource TestuNagusia}" />
 
+                    <!-- Hiru datu elkarren ondoan: herrialdea, fundazio-urtea eta joko kopurua -->
                     <HorizontalStackLayout Spacing="34">
                         <VerticalStackLayout Spacing="2">
                             <Label Text="Herrialdea" Style="{StaticResource XehetasunIzena}" />
@@ -115,15 +129,18 @@
                    TextColor="{StaticResource TestuBigarrena}" />
         </HorizontalStackLayout>
 
-        <!-- 4. errenkada: konpainia horrek garatutako jokoak -->
+        <!-- 4. errenkada: konpainia horrek garatutako jokoak.
+             SelectionMode="None": txartelak ez dira aukeratzen; klik bikoitzak jokoa irekitzen du -->
         <CollectionView Grid.Row="4" x:Name="JokoZerrenda"
                         SelectionMode="None"
                         SizeChanged="JokoZerrenda_TamainaAldatuta">
+            <!-- Sareta bertikala: Span hasierako balioa da; kodeak egokitzen du leihoaren zabaleraren arabera -->
             <CollectionView.ItemsLayout>
                 <GridItemsLayout Orientation="Vertical" Span="3"
                                  HorizontalItemSpacing="16" VerticalItemSpacing="16" />
             </CollectionView.ItemsLayout>
 
+            <!-- Garatzaileak jokorik ez badu, mezu hau erakusten da -->
             <CollectionView.EmptyView>
                 <Label Text="Garatzaile honek ez du jokorik" HorizontalOptions="Center" Margin="0,30"
                        TextColor="{StaticResource TestuBigarrena}" />
@@ -137,10 +154,12 @@
                             <TapGestureRecognizer NumberOfTapsRequired="2" Tapped="Jokoa_KlikBikoitza" />
                         </Border.GestureRecognizers>
 
+                        <!-- Bi errenkada: goian azala (220 pixel) eta behean izena, azpititulua eta prezioa -->
                         <Grid RowDefinitions="220,Auto">
                             <Image Source="{Binding Azala}" Aspect="AspectFill"
                                    BackgroundColor="{StaticResource TxartelaArgia}" />
 
+                            <!-- Puntuazioaren txapa (azalaren goiko eskuineko izkinan) -->
                             <Border HorizontalOptions="End" VerticalOptions="Start" Margin="10"
                                     Padding="9,4" StrokeThickness="0" StrokeShape="RoundRectangle 10"
                                     BackgroundColor="{Binding PuntuazioKolorea}">

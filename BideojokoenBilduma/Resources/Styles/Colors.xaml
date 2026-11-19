@@ -13,13 +13,17 @@
     <Color x:Key="BigarrenIlunaTestua">#9880e5</Color>
     <Color x:Key="HirugarrenKolorea">#2B0B98</Color>
 
+    <!-- Oinarrizko koloreak eta txantiloiko beste tonu batzuk -->
     <Color x:Key="Zuria">White</Color>
     <Color x:Key="Beltza">Black</Color>
     <Color x:Key="Magenta">#D600AA</Color>
     <Color x:Key="GauUrdina">#190649</Color>
     <Color x:Key="IaBeltza">#1f1f1f</Color>
 
-    <!-- Aplikazioaren kolore ilunak -->
+    <!-- Aplikazioaren kolore ilunak (App.xaml-eko estiloek eta bistek erabiltzen dituzte):
+         Atzekaldea = orriaren hondoa, Txartela eta TxartelaArgia = txartelen hondoak, Ertza = ertzak,
+         Azentua = kolore nagusia (more argia), TestuNagusia eta TestuBigarrena = testuen koloreak,
+         Errorea = akatsen mezuak -->
     <Color x:Key="Atzekaldea">#0E1014</Color>
     <Color x:Key="Txartela">#171A21</Color>
     <Color x:Key="TxartelaArgia">#222632</Color>
