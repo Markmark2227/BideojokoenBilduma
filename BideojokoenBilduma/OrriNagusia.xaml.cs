@@ -8,6 +8,8 @@
 /// </summary>
 public partial class OrriNagusia : ContentPage
 {
+    private static bool DaAndroid => DeviceInfo.Current.Platform == DevicePlatform.Android;
+
     /// <summary>Ezkerreko menuaren zabalera zabalduta dagoenean (ikonoak eta testua).</summary>
     private const double MenuZabala = 250;
 
@@ -70,18 +72,8 @@ public partial class OrriNagusia : ContentPage
         BildumaErakutsi();
     }
 
-    /// <summary>
-    /// Leihoaren zabalera aldatzean menua zabaldu edo uzkurtzen du:
-    /// ZabaltzekoMuga pixeletik gora testuarekin, hortik behera ikonoekin soilik.
-    /// </summary>
-    /// <param name="igorlea">Gertaera jaurti duen orria.</param>
-    /// <param name="e">Gertaeraren datuak (ez dira erabiltzen).</param>
-    private void Orria_TamainaAldatuta(object igorlea, EventArgs e)
+    private void MenuEgoeraEguneratu(bool zabalduta)
     {
-        if (Width <= 0) return;
-
-        // Egoera aldatu ez bada, ez dago ezer egin beharrik.
-        bool zabalduta = Width >= ZabaltzekoMuga;
         if (menuaZabalduta == zabalduta) return;
         menuaZabalduta = zabalduta;
 
@@ -102,6 +94,78 @@ public partial class OrriNagusia : ContentPage
             sareta.ColumnDefinitions[0].Width = zabalduta ? new GridLength(30) : GridLength.Star;
             sareta.ColumnDefinitions[1].Width = zabalduta ? GridLength.Star : new GridLength(0);
         }
+
+        if (DaAndroid)
+        {
+            EdukiItxiGeruza.IsVisible = zabalduta;
+            EdukiItxiGeruza.BackgroundColor = zabalduta ? Color.FromArgb("#99000000") : Colors.Transparent;
+            BistaEdukiakEzkutatu(zabalduta);
+        }
+        else
+        {
+            EdukiItxiGeruza.IsVisible = false;
+            EdukiItxiGeruza.BackgroundColor = Colors.Transparent;
+            BistaEdukiakEzkutatu(false);
+        }
+    }
+
+    private void BistaEdukiakEzkutatu(bool ezkutatu)
+    {
+        double opazitatea = ezkutatu ? 0 : 1;
+        BideojokoakBista.Opacity = opazitatea;
+        LasterBista.Opacity = opazitatea;
+        GaratzaileakBista.Opacity = opazitatea;
+        FormularioBista.Opacity = opazitatea;
+        GaratzaileFormularioBista.Opacity = opazitatea;
+        PaperontziaBista.Opacity = opazitatea;
+    }
+
+    private void AndroidMenuaZabaldutaJarri()
+    {
+        if (!DaAndroid) return;
+
+        // Menua lehendik zabalduta badago, egoera bera behartzen da EdukiItxiGeruza ikusgai egoteko.
+        if (menuaZabalduta == true)
+        {
+            EdukiItxiGeruza.IsVisible = true;
+            EdukiItxiGeruza.BackgroundColor = Color.FromArgb("#99000000");
+            BistaEdukiakEzkutatu(true);
+            return;
+        }
+
+        menuaZabalduta = null;
+        MenuEgoeraEguneratu(true);
+    }
+
+    private void EdukiItxiGeruza_Sakatuta(object igorlea, TappedEventArgs e)
+    {
+        if (!DaAndroid) return;
+
+        menuaZabalduta = null;
+        MenuEgoeraEguneratu(false);
+    }
+
+    /// <summary>
+    /// Leihoaren zabalera aldatzean menua zabaldu edo uzkurtzen du:
+    /// ZabaltzekoMuga pixeletik gora testuarekin, hortik behera ikonoekin soilik.
+    /// </summary>
+    /// <param name="igorlea">Gertaera jaurti duen orria.</param>
+    /// <param name="e">Gertaeraren datuak (ez dira erabiltzen).</param>
+    private void Orria_TamainaAldatuta(object igorlea, EventArgs e)
+    {
+        if (Width <= 0) return;
+
+        if (DaAndroid)
+        {
+            if (menuaZabalduta == null)
+            {
+                MenuEgoeraEguneratu(false);
+            }
+            return;
+        }
+
+        bool zabalduta = Width >= ZabaltzekoMuga;
+        MenuEgoeraEguneratu(zabalduta);
     }
 
     /// <summary>
@@ -165,6 +229,7 @@ public partial class OrriNagusia : ContentPage
     /// <param name="generoa">Aukeratutako generoa (null = genero guztiak).</param>
     private void GeneroaAukeratu(string? generoa)
     {
+        AndroidMenuaZabaldutaJarri();
         BideojokoakBista.GeneroaEzarri(generoa);
         GeneroaMarkatu(generoa);
         BildumaErakutsi();
@@ -217,6 +282,8 @@ public partial class OrriNagusia : ContentPage
         FormularioBista.IsVisible = bista == FormularioBista;
         GaratzaileFormularioBista.IsVisible = bista == GaratzaileFormularioBista;
         PaperontziaBista.IsVisible = bista == PaperontziaBista;
+
+        BistaEdukiakEzkutatu(DaAndroid && menuaZabalduta == true);
 
         JokoKopuruaEtiketa.Text = $"{DatuMotorra.Bideojokoak.Count} joko · {DatuMotorra.Garatzaileak.Count} garatzaile";
     }
@@ -337,6 +404,7 @@ public partial class OrriNagusia : ContentPage
     /// <param name="e">Gertaeraren datuak (ez dira erabiltzen).</param>
     private void MenuBideojokoak_Sakatuta(object igorlea, TappedEventArgs e)
     {
+        AndroidMenuaZabaldutaJarri();
         BildumaErakutsi();
     }
 
@@ -345,6 +413,7 @@ public partial class OrriNagusia : ContentPage
     /// <param name="e">Gertaeraren datuak (ez dira erabiltzen).</param>
     private void MenuLaster_Sakatuta(object igorlea, TappedEventArgs e)
     {
+        AndroidMenuaZabaldutaJarri();
         LasterErakutsi();
     }
 
@@ -353,6 +422,7 @@ public partial class OrriNagusia : ContentPage
     /// <param name="e">Gertaeraren datuak (ez dira erabiltzen).</param>
     private void MenuGaratzaileak_Sakatuta(object igorlea, TappedEventArgs e)
     {
+        AndroidMenuaZabaldutaJarri();
         GaratzaileakErakutsi();
     }
 
@@ -361,6 +431,7 @@ public partial class OrriNagusia : ContentPage
     /// <param name="e">Gertaeraren datuak (ez dira erabiltzen).</param>
     private void MenuJokoBerria_Sakatuta(object igorlea, TappedEventArgs e)
     {
+        AndroidMenuaZabaldutaJarri();
         FormularioaErakutsi();
     }
 
@@ -379,6 +450,7 @@ public partial class OrriNagusia : ContentPage
     /// <param name="e">Gertaeraren datuak (ez dira erabiltzen).</param>
     private void MenuGaratzaileBerria_Sakatuta(object igorlea, TappedEventArgs e)
     {
+        AndroidMenuaZabaldutaJarri();
         GaratzaileFormularioaErakutsi();
     }
 
@@ -397,6 +469,7 @@ public partial class OrriNagusia : ContentPage
     /// <param name="e">Gertaeraren datuak (ez dira erabiltzen).</param>
     private void MenuPaperontzia_Sakatuta(object igorlea, TappedEventArgs e)
     {
+        AndroidMenuaZabaldutaJarri();
         PaperontziaErakutsi();
     }
 }

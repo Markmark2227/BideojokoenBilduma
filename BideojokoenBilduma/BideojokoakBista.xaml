@@ -11,7 +11,7 @@
 
     <!-- Grid nagusia bost errenkadatan: goiburua, bilaketa, xehetasun-txartela, atalaren izenburua eta
          zerrenda (azken errenkada, *, gainerako toki guztia hartzen du). Padding: ertzetako tartea -->
-    <Grid RowDefinitions="Auto,Auto,Auto,Auto,*" Padding="28,24,28,0" RowSpacing="14">
+    <Grid x:Name="NagusiGrid" RowDefinitions="Auto,Auto,Auto,Auto,*" Padding="28,24,28,0" RowSpacing="14">
 
         <!-- 0. errenkada: izenburua eta generoaren txapa (bi zutabe: izenburua * eta txapa Auto) -->
         <Grid Grid.Row="0" ColumnDefinitions="*,Auto" ColumnSpacing="12">
@@ -36,9 +36,9 @@
         <!-- 1. errenkada: bilaketa (testua eta mota) eta puntuazio-iragazkia -->
         <VerticalStackLayout Grid.Row="1" Spacing="8">
             <!-- Bi zutabe: bilaketa-testua (zabalera aldakorra) eta bilaketa-mota hautatzailea (170 pixel finko) -->
-            <Grid ColumnDefinitions="*,170" ColumnSpacing="10">
+            <Grid x:Name="BilaketaGrid" ColumnDefinitions="*,170" ColumnSpacing="10">
                 <!-- SarreraKutxa estiloak sarrera-eremuei ertz borobildua ematen die; barruan lupa-ikonoa eta Entry-a daude -->
-                <Border Style="{StaticResource SarreraKutxa}">
+                <Border x:Name="BilaketaSarreraKutxa" Style="{StaticResource SarreraKutxa}">
                     <Grid ColumnDefinitions="Auto,*" ColumnSpacing="6">
                         <Label Text="🔍" VerticalOptions="Center" FontSize="14" />
                         <Entry Grid.Column="1" x:Name="BilaketaSarrera"
@@ -48,7 +48,7 @@
                 </Border>
                 <!-- Zein eremutan bilatu hautatzeko zerrenda (Izena, Garatzailea, Generoa, Plataforma edo Denak);
                      aukerak kodetik kargatzen dira -->
-                <Border Grid.Column="1" Style="{StaticResource SarreraKutxa}">
+                <Border x:Name="BilaketaMotaKutxa" Grid.Column="1" Style="{StaticResource SarreraKutxa}">
                     <Picker x:Name="BilaketaMotaHautatzailea"
                             SelectedIndexChanged="Iragazkia_Aldatu" />
                 </Border>
@@ -57,7 +57,7 @@
             <!-- Gutxieneko puntuazioaren iragazkia: izena, graduatzailea (0tik 10era) eta uneko balioa.
                  "Laster..." atalean ezkutatzen da, jokoek oraindik ez dutelako puntuaziorik -->
             <Grid x:Name="PuntuazioIragazkia" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
-                <Label Text="Gutxieneko puntuazioa" Style="{StaticResource XehetasunIzena}" />
+                <Label x:Name="PuntuazioIzenaEtiketa" Text="Gutxieneko puntuazioa" Style="{StaticResource XehetasunIzena}" />
                 <Slider Grid.Column="1" x:Name="PuntuazioGraduatzailea" Minimum="0" Maximum="10"
                         ValueChanged="PuntuazioGraduatzailea_BalioaAldatuta"
                         DragCompleted="PuntuazioGraduatzailea_ArrastatzeaAmaituta" />
@@ -78,9 +78,9 @@
             </Border.Background>
 
             <!-- Bi zutabe: ezkerrean testu-xehetasunak (*) eta eskuinean jokoaren azala (190 pixel finko) -->
-            <Grid ColumnDefinitions="*,190">
+            <Grid x:Name="NabarmenGrid" ColumnDefinitions="*,190">
                 <!-- Padding: ezkerreko eta azpiko tartea berdinak (28), Editatu botoia ertzetatik tarte berean geratzeko -->
-                <VerticalStackLayout Padding="28,20,28,28" Spacing="8" VerticalOptions="Center">
+                <VerticalStackLayout x:Name="NabarmenTestuAldea" Grid.Column="0" Grid.Row="0" Padding="28,20,28,28" Spacing="8" VerticalOptions="Center">
                     <!-- Generoa (letra txiki more kolorekoa) eta jokoaren izena (gehienez bi lerro) -->
                     <Label x:Name="NabarmenGeneroa" FontSize="11" FontAttributes="Bold" CharacterSpacing="2"
                            TextColor="{StaticResource Azentua}" />
@@ -99,7 +99,7 @@
                     </HorizontalStackLayout>
 
                     <!-- Hiru datu elkarren ondoan: argitalpen-data, prezioa eta puntuazioa (bakoitzak izena + balioa du) -->
-                    <HorizontalStackLayout Spacing="30" Margin="0,4,0,0">
+                    <HorizontalStackLayout x:Name="DatuLaburrakLayout" Spacing="30" Margin="0,4,0,0">
                         <VerticalStackLayout Spacing="2">
                             <Label Text="Argitalpen-data" Style="{StaticResource XehetasunIzena}" />
                             <Label x:Name="DataEtiketa" Style="{StaticResource XehetasunBalioa}" />
@@ -123,8 +123,8 @@
                     </VerticalStackLayout>
 
                     <!-- Ekintza-botoiak elkarren ondoan:
-                         - Editatu: jokoaren datuekin formularioa irekitzen du.
-                         - Ezabatu: baieztapena eskatu ondoren jokoa bildumatik kentzen du
+- Editatu: jokoaren datuekin formularioa irekitzen du.
+- Ezabatu: baieztapena eskatu ondoren jokoa bildumatik kentzen du
                            (testu gorria, ekintza arriskutsua dela adierazteko). -->
                     <HorizontalStackLayout Spacing="10">
                         <Button x:Name="EditatuBotoia" Text="Editatu"
@@ -139,7 +139,7 @@
                 </VerticalStackLayout>
 
                 <!-- Jokoaren azala (eskuineko zutabea) -->
-                <Image Grid.Column="1" x:Name="AzalaIrudia" Aspect="AspectFill"
+                <Image Grid.Column="1" Grid.Row="0" x:Name="AzalaIrudia" Aspect="AspectFill"
                        BackgroundColor="{StaticResource TxartelaArgia}" />
             </Grid>
         </Border>

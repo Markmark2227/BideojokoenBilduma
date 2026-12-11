@@ -9,6 +9,8 @@ namespace BideojokoenBilduma;
 /// </summary>
 public partial class BideojokoFormularioBista : ContentView
 {
+    private static bool DaAndroid => DeviceInfo.Current.Platform == DevicePlatform.Android;
+
     /// <summary>Jokoa gordetzean jaurtitzen da (gordetako jokoa bidaltzen du).</summary>
     public event Action<Bideojokoa>? Gordeta;
 
@@ -30,8 +32,39 @@ public partial class BideojokoFormularioBista : ContentView
     public BideojokoFormularioBista()
     {
         InitializeComponent();
+        AndroidDiseinuaEzarri();
         GeneroaHautatzailea.ItemsSource = DatuMotorra.Generoak;
         GaratzaileaHautatzailea.ItemsSource = DatuMotorra.Garatzaileak;
+    }
+
+    private void AndroidDiseinuaEzarri()
+    {
+        if (!DaAndroid) return;
+
+        FormularioEdukiLayout.Padding = new Thickness(14, 14, 14, 22);
+        FormularioEdukiLayout.Spacing = 12;
+        FormularioTitulua.FontSize = 22;
+        FormularioTitulua.MaxLines = 1;
+        FormularioTitulua.LineBreakMode = LineBreakMode.TailTruncation;
+
+        AzalaGrid.ColumnDefinitions[0].Width = new GridLength(92);
+        AzalaGrid.ColumnSpacing = 12;
+        AzalaMarkoa.HeightRequest = 128;
+
+        DataGeneroaGrid.ColumnSpacing = 8;
+
+        // Mugikorrean prezioa eta puntuazioa bertikalean pilatzen dira "zehaztu gabe" laukiak gainjarri ez daitezen.
+        PrezioPuntuazioGrid.ColumnDefinitions.Clear();
+        PrezioPuntuazioGrid.RowDefinitions.Clear();
+        PrezioPuntuazioGrid.RowDefinitions.Add(new RowDefinition(GridLength.Auto));
+        PrezioPuntuazioGrid.RowDefinitions.Add(new RowDefinition(GridLength.Auto));
+        PrezioPuntuazioGrid.RowSpacing = 12;
+
+        Grid.SetColumn(PrezioaAldea, 0);
+        Grid.SetRow(PrezioaAldea, 0);
+
+        Grid.SetColumn(PuntuazioaAldea, 0);
+        Grid.SetRow(PuntuazioaAldea, 1);
     }
 
     /// <summary>

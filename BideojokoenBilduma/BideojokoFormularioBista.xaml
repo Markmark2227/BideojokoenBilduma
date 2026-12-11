@@ -10,8 +10,8 @@
 
     <!-- ScrollView: formularioa pantaila baino luzeagoa bada, korritu daiteke.
          MaximumWidthRequest="760" eta Center: eremuak ez dira gehiegi zabaltzen, erdian geratzen dira -->
-    <ScrollView>
-        <VerticalStackLayout Padding="28,24,28,28" Spacing="14" MaximumWidthRequest="760"
+    <ScrollView x:Name="FormularioScroll">
+        <VerticalStackLayout x:Name="FormularioEdukiLayout" Padding="28,24,28,28" Spacing="14" MaximumWidthRequest="760"
                              HorizontalOptions="Center">
 
             <!-- Goiburua: atzera botoia eta izenburua -->
@@ -25,8 +25,8 @@
 
             <!-- Azala: aurrebista eta fitxategi-izena (aukerakoa) -->
             <Border Style="{StaticResource Txartela}">
-                <Grid ColumnDefinitions="110,*" ColumnSpacing="18">
-                    <Border StrokeThickness="0" StrokeShape="RoundRectangle 14" HeightRequest="150" Padding="0">
+                <Grid x:Name="AzalaGrid" ColumnDefinitions="110,*" ColumnSpacing="18">
+                    <Border x:Name="AzalaMarkoa" StrokeThickness="0" StrokeShape="RoundRectangle 14" HeightRequest="150" Padding="0">
                         <Image x:Name="AzalaAurrebista" Aspect="AspectFill"
                                BackgroundColor="{StaticResource TxartelaArgia}" />
                     </Border>
@@ -50,14 +50,14 @@
             </VerticalStackLayout>
 
             <!-- Bi zutabe berdin: argitalpen-data (ezkerrean) eta generoa (eskuinean) -->
-            <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+            <Grid x:Name="DataGeneroaGrid" ColumnDefinitions="*,*" ColumnSpacing="12">
                 <VerticalStackLayout Spacing="4">
                     <Label Text="Argitalpen-data *" Style="{StaticResource XehetasunIzena}" />
                     <Border Style="{StaticResource SarreraKutxa}">
                         <DatePicker x:Name="DataAukeratzailea" DateSelected="Eremua_Aldatu" />
                     </Border>
                 </VerticalStackLayout>
-                <VerticalStackLayout Grid.Column="1" Spacing="4">
+                <VerticalStackLayout x:Name="GeneroaAldea" Grid.Column="1" Spacing="4">
                     <Label Text="Generoa *" Style="{StaticResource XehetasunIzena}" />
                     <Border Style="{StaticResource SarreraKutxa}">
                         <!-- Picker-ak ez du Title-rik (Windows-en goiburu bat eta hutsunea sortzen ditu).
@@ -97,8 +97,8 @@
 
             <!-- Bi zutabe berdin: prezioa eta puntuazioa, bakoitza bere "zehaztu gabe" laukiarekin.
                  Keyboard="Numeric": sakelako pantailetan zenbaki-teklatua erakusten da -->
-            <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
-                <VerticalStackLayout Spacing="4">
+            <Grid x:Name="PrezioPuntuazioGrid" ColumnDefinitions="*,*" ColumnSpacing="12">
+                <VerticalStackLayout x:Name="PrezioaAldea" Grid.Column="0" Grid.Row="0" Spacing="4">
                     <Label Text="Prezioa (€) *" Style="{StaticResource XehetasunIzena}" />
                     <Border Style="{StaticResource SarreraKutxa}">
                         <Entry x:Name="PrezioaSarrera" Placeholder="Adib.: 59.99" Keyboard="Numeric" TextChanged="Eremua_Aldatu" />
@@ -111,7 +111,7 @@
                                FontSize="12" VerticalOptions="Center" TextColor="{StaticResource TestuBigarrena}" />
                     </HorizontalStackLayout>
                 </VerticalStackLayout>
-                <VerticalStackLayout Grid.Column="1" Spacing="4">
+                <VerticalStackLayout x:Name="PuntuazioaAldea" Grid.Column="1" Grid.Row="0" Spacing="4">
                     <Label Text="Puntuazioa (0 - 10) *" Style="{StaticResource XehetasunIzena}" />
                     <Border Style="{StaticResource SarreraKutxa}">
                         <Entry x:Name="PuntuazioaSarrera" Placeholder="Adib.: 8.5" Keyboard="Numeric" TextChanged="Eremua_Aldatu" />

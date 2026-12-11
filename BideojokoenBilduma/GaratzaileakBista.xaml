@@ -10,13 +10,13 @@
 
     <!-- Grid nagusia bost errenkadatan: izenburua, garatzaileen taula, xehetasunak, atalaren izenburua eta
          jokoen zerrenda (azken errenkada, *, gainerako toki guztia hartzen du) -->
-    <Grid RowDefinitions="Auto,Auto,Auto,Auto,*" Padding="28,24,28,0" RowSpacing="14">
+    <Grid x:Name="NagusiGrid" RowDefinitions="Auto,Auto,Auto,Auto,*" Padding="28,24,28,0" RowSpacing="14">
 
         <!-- 0. errenkada: izenburua -->
         <VerticalStackLayout Grid.Row="0" Spacing="0">
-            <Label Text="Garatzaileak" FontSize="30" FontAttributes="Bold"
+            <Label x:Name="IzenburuEtiketa" Text="Garatzaileak" FontSize="30" FontAttributes="Bold"
                    TextColor="{StaticResource TestuNagusia}" />
-            <Label Text="Aukeratu garatzaile bat bere jokoak ikusteko" FontSize="13"
+            <Label x:Name="AzpitituluEtiketa" Text="Aukeratu garatzaile bat bere jokoak ikusteko" FontSize="13"
                    TextColor="{StaticResource TestuBigarrena}" />
         </VerticalStackLayout>
 
@@ -70,7 +70,7 @@
         </CollectionView>
 
         <!-- 2. errenkada: aukeratutako garatzailearen xehetasunak (txartel nabarmena, atzeko gradientearekin) -->
-        <Border Grid.Row="2" Padding="26,22" StrokeShape="RoundRectangle 24"
+        <Border Grid.Row="2" x:Name="XehetasunTxartela" Padding="26,22" StrokeShape="RoundRectangle 24"
                 Stroke="{StaticResource Ertza}" StrokeThickness="1">
             <Border.Background>
                 <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
@@ -80,20 +80,20 @@
             </Border.Background>
 
             <!-- Bi zutabe: ezkerrean avatar handia (izenaren lehen letra) eta eskuinean datuak -->
-            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="22">
-                <Border WidthRequest="76" HeightRequest="76" Padding="0" StrokeThickness="0"
+            <Grid x:Name="XehetasunGrid" ColumnDefinitions="Auto,*" ColumnSpacing="22">
+                <Border x:Name="AvatarMarkoa" WidthRequest="76" HeightRequest="76" Padding="0" StrokeThickness="0"
                         StrokeShape="RoundRectangle 22" BackgroundColor="{StaticResource Azentua}"
                         VerticalOptions="Start">
                     <Label x:Name="AvatarEtiketa" FontSize="34" FontAttributes="Bold" TextColor="White"
                            HorizontalOptions="Center" VerticalOptions="Center" />
                 </Border>
 
-                <VerticalStackLayout Grid.Column="1" Spacing="10">
+                <VerticalStackLayout x:Name="XehetasunDatuAldea" Grid.Column="1" Spacing="10">
                     <Label x:Name="IzenaEtiketa" FontSize="28" FontAttributes="Bold"
                            TextColor="{StaticResource TestuNagusia}" />
 
                     <!-- Hiru datu elkarren ondoan: herrialdea, fundazio-urtea eta joko kopurua -->
-                    <HorizontalStackLayout Spacing="34">
+                    <HorizontalStackLayout x:Name="DatuGaratzaileaLayout" Spacing="34">
                         <VerticalStackLayout Spacing="2">
                             <Label Text="Herrialdea" Style="{StaticResource XehetasunIzena}" />
                             <Label x:Name="HerrialdeaEtiketa" Style="{StaticResource XehetasunBalioa}" />
@@ -123,9 +123,9 @@
         </Border>
 
         <!-- 3. errenkada: atalaren izenburua -->
-        <HorizontalStackLayout Grid.Row="3" Spacing="12">
-            <Label Text="Garatutako jokoak" Style="{StaticResource IzenburuEtiketa}" VerticalOptions="Center" />
-            <Label Text="klik bikoitza: jokoa ireki" FontSize="12" VerticalOptions="Center"
+        <HorizontalStackLayout Grid.Row="3" x:Name="AtalGoiburua" Spacing="12">
+            <Label x:Name="GaratutakoJokoakEtiketa" Text="Garatutako jokoak" Style="{StaticResource IzenburuEtiketa}" VerticalOptions="Center" />
+            <Label x:Name="KlikLaguntzaEtiketa" Text="klik bikoitza: jokoa ireki" FontSize="12" VerticalOptions="Center"
                    TextColor="{StaticResource TestuBigarrena}" />
         </HorizontalStackLayout>
 

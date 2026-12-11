@@ -1,11 +1,11 @@
 ﻿<?xml version="1.0" encoding="utf-8" ?>
 <!--
      OrriNagusia: aplikazioaren orri nagusia (ContentPage bakarra).
-     - Ezkerrean nabigazio-menua dago eta eskuinean edukiaren eremua.
-     - Edukiak sei bista ditu (ContentView) elkarren gainean jarrita; aldi bakoitzean bakarra dago ikusgai.
-     - xmlns:local izen-espazioari esker, bista horiek XAML-an erabil daitezke (local:BideojokoakBista...).
-     - SizeChanged: leihoaren tamaina aldatzean menua zabaldu edo uzkurtzen da (Orria_TamainaAldatuta).
-     - Logika C# fitxategian dago: OrriNagusia.xaml.cs
+- Ezkerrean nabigazio-menua dago eta eskuinean edukiaren eremua.
+- Edukiak sei bista ditu (ContentView) elkarren gainean jarrita; aldi bakoitzean bakarra dago ikusgai.
+- xmlns:local izen-espazioari esker, bista horiek XAML-an erabil daitezke (local:BideojokoakBista...).
+- SizeChanged: leihoaren tamaina aldatzean menua zabaldu edo uzkurtzen da (Orria_TamainaAldatuta).
+- Logika C# fitxategian dago: OrriNagusia.xaml.cs
 -->
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
@@ -138,7 +138,7 @@
         <!-- ===== EDUKIAREN EREMUA: sei bistak elkarren gainean, bakarra ikusgai =====
              Grid-eko gelaxka berean jarrita daudenez, elkarren gainean agertzen dira.
              IsVisible="False" dutenak ezkutatuta daude; kodeak (BistaErakutsi) aldatzen du zein dagoen ikusgai. -->
-        <Grid Grid.Column="1">
+        <Grid x:Name="EdukiGrid" Grid.Column="1">
             <!-- Bideojokoak: argitaratutako jokoak (hasieran ikusgai dagoen bista bakarra) -->
             <local:BideojokoakBista x:Name="BideojokoakBista" />
             <!-- Laster...: BideojokoakBista bera, baina LasterModua="True" denez argitaratu gabeko jokoak erakusten ditu -->
@@ -151,6 +151,13 @@
             <local:GaratzaileFormularioBista x:Name="GaratzaileFormularioBista" IsVisible="False" />
             <!-- Paperontzia: ezabatutako jokoak, berreskuratzeko botoiarekin -->
             <local:PaperontziaBista x:Name="PaperontziaBista" IsVisible="False" />
+
+            <!-- Android-en menua zabalduta dagoenean, eskuineko eremuan ukitzean menua ixteko geruza -->
+            <Grid x:Name="EdukiItxiGeruza" BackgroundColor="Transparent" IsVisible="False">
+                <Grid.GestureRecognizers>
+                    <TapGestureRecognizer Tapped="EdukiItxiGeruza_Sakatuta" />
+                </Grid.GestureRecognizers>
+            </Grid>
         </Grid>
     </Grid>
 </ContentPage>

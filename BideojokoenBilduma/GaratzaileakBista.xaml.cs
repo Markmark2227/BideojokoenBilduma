@@ -6,6 +6,8 @@
 /// </summary>
 public partial class GaratzaileakBista : ContentView
 {
+    private static bool DaAndroid => DeviceInfo.Current.Platform == DevicePlatform.Android;
+
     /// <summary>Joko baten gainean klik bikoitza egitean jaurtitzen da (jokoa bidaltzen du).</summary>
     public event Action<Bideojokoa>? JokoaIrekitzeko;
 
@@ -24,7 +26,232 @@ public partial class GaratzaileakBista : ContentView
     public GaratzaileakBista()
     {
         InitializeComponent();
+        AndroidDiseinuaEzarri();
         GaratzaileZerrenda.ItemsSource = DatuMotorra.Garatzaileak;
+    }
+
+    private static Color Kolorea(string gakoa, Color lehenetsia)
+    {
+        if (Application.Current != null
+            && Application.Current.Resources.TryGetValue(gakoa, out object? balioa)
+            && balioa is Color kolorea)
+        {
+            return kolorea;
+        }
+        return lehenetsia;
+    }
+
+    private DataTemplate AndroidGaratzaileTxantiloiaSortu()
+    {
+        Color azentua = Kolorea("Azentua", Colors.MediumPurple);
+        Color txartela = Kolorea("Txartela", Colors.Black);
+        Color ertza = Kolorea("Ertza", Colors.Gray);
+        Color testuNagusia = Kolorea("TestuNagusia", Colors.White);
+        Color testuBigarrena = Kolorea("TestuBigarrena", Colors.LightGray);
+
+        return new DataTemplate(() =>
+        {
+            Label hasierakoa = new()
+            {
+                FontSize = 15,
+                FontAttributes = FontAttributes.Bold,
+                TextColor = Colors.White,
+                HorizontalOptions = LayoutOptions.Center,
+                VerticalOptions = LayoutOptions.Center
+            };
+            hasierakoa.SetBinding(Label.TextProperty, nameof(Garatzailea.Hasierakoa));
+
+            Border avatarra = new()
+            {
+                WidthRequest = 36,
+                HeightRequest = 36,
+                Padding = 0,
+                StrokeThickness = 0,
+                BackgroundColor = azentua,
+                StrokeShape = new Microsoft.Maui.Controls.Shapes.RoundRectangle { CornerRadius = new CornerRadius(18) },
+                Content = hasierakoa
+            };
+
+            Label izena = new()
+            {
+                FontAttributes = FontAttributes.Bold,
+                FontSize = 14,
+                MaxLines = 1,
+                LineBreakMode = LineBreakMode.TailTruncation,
+                TextColor = testuNagusia
+            };
+            izena.SetBinding(Label.TextProperty, nameof(Garatzailea.Izena));
+
+            Label herrialdea = new()
+            {
+                FontSize = 12,
+                MaxLines = 1,
+                LineBreakMode = LineBreakMode.TailTruncation,
+                TextColor = testuBigarrena
+            };
+            herrialdea.SetBinding(Label.TextProperty, nameof(Garatzailea.Herrialdea));
+
+            VerticalStackLayout testuak = new()
+            {
+                Spacing = 1,
+                VerticalOptions = LayoutOptions.Center,
+                Children = { izena, herrialdea }
+            };
+
+            Grid edukia = new()
+            {
+                ColumnDefinitions = new ColumnDefinitionCollection
+                {
+                    new ColumnDefinition(GridLength.Auto),
+                    new ColumnDefinition(GridLength.Star)
+                },
+                ColumnSpacing = 10,
+                Padding = new Thickness(12, 9),
+                VerticalOptions = LayoutOptions.Center
+            };
+            edukia.Add(avatarra, 0, 0);
+            edukia.Add(testuak, 1, 0);
+
+            return new Border
+            {
+                Padding = 0,
+                StrokeThickness = 1,
+                Stroke = ertza,
+                BackgroundColor = txartela,
+                StrokeShape = new Microsoft.Maui.Controls.Shapes.RoundRectangle { CornerRadius = new CornerRadius(14) },
+                Content = edukia
+            };
+        });
+    }
+
+    private DataTemplate AndroidJokoTxantiloiaSortu()
+    {
+        Color txartelaArgia = Kolorea("TxartelaArgia", Colors.DarkSlateGray);
+        Color txartela = Kolorea("Txartela", Colors.Black);
+        Color ertza = Kolorea("Ertza", Colors.Gray);
+        Color testuNagusia = Kolorea("TestuNagusia", Colors.White);
+        Color testuBigarrena = Kolorea("TestuBigarrena", Colors.LightGray);
+
+        return new DataTemplate(() =>
+        {
+            Image irudia = new()
+            {
+                WidthRequest = 52,
+                HeightRequest = 52,
+                Aspect = Aspect.AspectFill,
+                BackgroundColor = txartelaArgia
+            };
+            irudia.SetBinding(Image.SourceProperty, nameof(Bideojokoa.Azala));
+
+            Border irudiMarkoa = new()
+            {
+                WidthRequest = 52,
+                HeightRequest = 52,
+                Padding = 0,
+                StrokeThickness = 0,
+                StrokeShape = new Microsoft.Maui.Controls.Shapes.RoundRectangle { CornerRadius = new CornerRadius(10) },
+                Content = irudia
+            };
+
+            Label izena = new()
+            {
+                FontAttributes = FontAttributes.Bold,
+                FontSize = 14,
+                MaxLines = 1,
+                LineBreakMode = LineBreakMode.TailTruncation,
+                TextColor = testuNagusia
+            };
+            izena.SetBinding(Label.TextProperty, nameof(Bideojokoa.Izena));
+
+            Label azpititulua = new()
+            {
+                FontSize = 12,
+                MaxLines = 1,
+                LineBreakMode = LineBreakMode.TailTruncation,
+                TextColor = testuBigarrena
+            };
+            azpititulua.SetBinding(Label.TextProperty, nameof(Bideojokoa.Azpititulua));
+
+            VerticalStackLayout testuak = new()
+            {
+                Spacing = 2,
+                VerticalOptions = LayoutOptions.Center,
+                Children = { izena, azpititulua }
+            };
+
+            Grid edukia = new()
+            {
+                ColumnDefinitions = new ColumnDefinitionCollection
+                {
+                    new ColumnDefinition(GridLength.Auto),
+                    new ColumnDefinition(GridLength.Star)
+                },
+                ColumnSpacing = 12,
+                Padding = new Thickness(10, 8)
+            };
+            edukia.Add(irudiMarkoa, 0, 0);
+            edukia.Add(testuak, 1, 0);
+
+            Border txartelaBidea = new()
+            {
+                Padding = 0,
+                StrokeThickness = 1,
+                Stroke = ertza,
+                BackgroundColor = txartela,
+                StrokeShape = new Microsoft.Maui.Controls.Shapes.RoundRectangle { CornerRadius = new CornerRadius(14) },
+                Content = edukia
+            };
+
+            // Mugikorrean ukitu bakarrarekin edo bikoitzarekin erraz irekitzeko.
+            TapGestureRecognizer sakatuta = new();
+            sakatuta.Tapped += Jokoa_KlikBikoitza;
+            txartelaBidea.GestureRecognizers.Add(sakatuta);
+
+            return txartelaBidea;
+        });
+    }
+
+    private void AndroidDiseinuaEzarri()
+    {
+        if (!DaAndroid) return;
+
+        NagusiGrid.Padding = new Thickness(14, 14, 14, 0);
+        NagusiGrid.RowSpacing = 10;
+
+        IzenburuEtiketa.FontSize = 24;
+        AzpitituluEtiketa.FontSize = 12;
+
+        // Garatzaileen zerrendari leku zabalagoa ematen zaio mugikorrean errazago arakatzeko.
+        if (GaratzaileZerrenda.ItemsLayout is GridItemsLayout garatzaileSareta)
+        {
+            garatzaileSareta.Span = 1;
+            garatzaileSareta.HorizontalItemSpacing = 6;
+            garatzaileSareta.VerticalItemSpacing = 6;
+        }
+        GaratzaileZerrenda.MaximumHeightRequest = 305;
+        GaratzaileZerrenda.ItemTemplate = AndroidGaratzaileTxantiloiaSortu();
+
+        XehetasunTxartela.Padding = new Thickness(14, 14);
+        XehetasunGrid.ColumnSpacing = 10;
+        AvatarMarkoa.WidthRequest = 48;
+        AvatarMarkoa.HeightRequest = 48;
+        AvatarEtiketa.FontSize = 20;
+        XehetasunDatuAldea.Spacing = 6;
+        IzenaEtiketa.FontSize = 20;
+        DatuGaratzaileaLayout.Spacing = 10;
+        HerrialdeaEtiketa.FontSize = 13;
+        UrteaEtiketa.FontSize = 13;
+        JokoKopuruaEtiketa.FontSize = 13;
+
+        KlikLaguntzaEtiketa.Text = "sakatu: jokoa ireki";
+
+        if (JokoZerrenda.ItemsLayout is GridItemsLayout jokoSareta)
+        {
+            jokoSareta.Span = 1;
+            jokoSareta.HorizontalItemSpacing = 8;
+            jokoSareta.VerticalItemSpacing = 8;
+        }
+        JokoZerrenda.ItemTemplate = AndroidJokoTxantiloiaSortu();
     }
 
     /// <summary>
@@ -63,7 +290,7 @@ public partial class GaratzaileakBista : ContentView
     {
         if (JokoZerrenda.Width > 0 && JokoZerrenda.ItemsLayout is GridItemsLayout diseinua)
         {
-            int zutabeak = Math.Max(2, (int)(JokoZerrenda.Width / TxartelZabalera));
+            int zutabeak = DaAndroid ? 1 : Math.Max(2, (int)(JokoZerrenda.Width / TxartelZabalera));
             if (diseinua.Span != zutabeak)
             {
                 diseinua.Span = zutabeak;
@@ -82,7 +309,7 @@ public partial class GaratzaileakBista : ContentView
     {
         if (GaratzaileZerrenda.Width > 0 && GaratzaileZerrenda.ItemsLayout is GridItemsLayout diseinua)
         {
-            int zutabeak = Math.Max(2, (int)(GaratzaileZerrenda.Width / GaratzaileTxartelZabalera));
+            int zutabeak = DaAndroid ? 1 : Math.Max(2, (int)(GaratzaileZerrenda.Width / GaratzaileTxartelZabalera));
             if (diseinua.Span != zutabeak)
             {
                 diseinua.Span = zutabeak;

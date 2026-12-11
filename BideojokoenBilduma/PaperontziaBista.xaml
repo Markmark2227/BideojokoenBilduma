@@ -10,11 +10,11 @@
              x:Class="BideojokoenBilduma.PaperontziaBista">
 
     <!-- Grid nagusia bi errenkadatan: goiburua eta jokoen sareta (*, gainerako toki guztia) -->
-    <Grid RowDefinitions="Auto,*" Padding="28,24,28,0" RowSpacing="14">
+    <Grid x:Name="NagusiGrid" RowDefinitions="Auto,*" Padding="28,24,28,0" RowSpacing="14">
 
         <!-- 0. errenkada: izenburua eta paperontziko joko kopurua -->
         <VerticalStackLayout Grid.Row="0" Spacing="0">
-            <Label Text="Paperontzia" FontSize="30" FontAttributes="Bold"
+            <Label x:Name="IzenburuEtiketa" Text="Paperontzia" FontSize="30" FontAttributes="Bold"
                    TextColor="{StaticResource TestuNagusia}" />
             <Label x:Name="JokoKopuruaEtiketa" FontSize="13"
                    TextColor="{StaticResource TestuBigarrena}" />
