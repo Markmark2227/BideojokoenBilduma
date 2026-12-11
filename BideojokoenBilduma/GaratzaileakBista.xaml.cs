@@ -6,6 +6,7 @@
 /// </summary>
 public partial class GaratzaileakBista : ContentView
 {
+    // Aplikazioa Android plataforman exekutatzen ari den detektatzen du.
     private static bool DaAndroid => DeviceInfo.Current.Platform == DevicePlatform.Android;
 
     /// <summary>Joko baten gainean klik bikoitza egitean jaurtitzen da (jokoa bidaltzen du).</summary>
@@ -26,10 +27,18 @@ public partial class GaratzaileakBista : ContentView
     public GaratzaileakBista()
     {
         InitializeComponent();
+        // Android-erako egokitzapenak hasieran aplikatzen dira zerrenda bete aurretik.
         AndroidDiseinuaEzarri();
         GaratzaileZerrenda.ItemsSource = DatuMotorra.Garatzaileak;
     }
 
+    /// <summary>
+    /// Aplikazioaren baliabideetatik kolore bat bilatzen du gakoaren arabera;
+    /// aurkitzen ez bada, lehenetsitako kolorea itzultzen du.
+    /// </summary>
+    /// <param name="gakoa">Baliabide-hiztegiko kolore-gakoa.</param>
+    /// <param name="lehenetsia">Gakoa existitzen ez bada erabiliko den kolorea.</param>
+    /// <returns>Aurkitutako Color objektua edo lehenetsitako kolorea.</returns>
     private static Color Kolorea(string gakoa, Color lehenetsia)
     {
         if (Application.Current != null
@@ -41,8 +50,14 @@ public partial class GaratzaileakBista : ContentView
         return lehenetsia;
     }
 
+    /// <summary>
+    /// Android-erako garatzaile-txartelaren DataTemplate-a sortzen du:
+    /// ezkerrean hasierakoarekin avatar biribila eta eskuinean izena eta herrialdea.
+    /// </summary>
+    /// <returns>Garatzaileen zerrendarako DataTemplate-a.</returns>
     private DataTemplate AndroidGaratzaileTxantiloiaSortu()
     {
+        // Gaiaren koloreak behin lortzen dira txartelak sortzean.
         Color azentua = Kolorea("Azentua", Colors.MediumPurple);
         Color txartela = Kolorea("Txartela", Colors.Black);
         Color ertza = Kolorea("Ertza", Colors.Gray);
@@ -51,6 +66,7 @@ public partial class GaratzaileakBista : ContentView
 
         return new DataTemplate(() =>
         {
+            // Garatzailearen hasierako letra avatar biribilaren erdian.
             Label hasierakoa = new()
             {
                 FontSize = 15,
@@ -61,6 +77,7 @@ public partial class GaratzaileakBista : ContentView
             };
             hasierakoa.SetBinding(Label.TextProperty, nameof(Garatzailea.Hasierakoa));
 
+            // 36x36 avatar biribila (CornerRadius = 18) garatzailearen hasierakoarekin.
             Border avatarra = new()
             {
                 WidthRequest = 36,
@@ -72,6 +89,7 @@ public partial class GaratzaileakBista : ContentView
                 Content = hasierakoa
             };
 
+            // Garatzailearen izena eta herrialdea lerro bakarrean moztuta.
             Label izena = new()
             {
                 FontAttributes = FontAttributes.Bold,
@@ -91,6 +109,7 @@ public partial class GaratzaileakBista : ContentView
             };
             herrialdea.SetBinding(Label.TextProperty, nameof(Garatzailea.Herrialdea));
 
+            // Testu-bloke bertikala izena eta herrialdea elkarren gainean kokatzeko.
             VerticalStackLayout testuak = new()
             {
                 Spacing = 1,
@@ -98,6 +117,7 @@ public partial class GaratzaileakBista : ContentView
                 Children = { izena, herrialdea }
             };
 
+            // Bi zutabeko saretak avatarra eta testuak lerrokatzen ditu txartelaren barruan.
             Grid edukia = new()
             {
                 ColumnDefinitions = new ColumnDefinitionCollection
@@ -112,6 +132,7 @@ public partial class GaratzaileakBista : ContentView
             edukia.Add(avatarra, 0, 0);
             edukia.Add(testuak, 1, 0);
 
+            // Kanpoko ertz biribildua garatzailearen txartelari itxura emateko.
             return new Border
             {
                 Padding = 0,
@@ -124,8 +145,14 @@ public partial class GaratzaileakBista : ContentView
         });
     }
 
+    /// <summary>
+    /// Android-erako joko-txartel trinkoa sortzen du: ezkerrean azala karratua
+    /// eta eskuinean izena eta azpititulua.
+    /// </summary>
+    /// <returns>Garatzaileak garatutako jokoen zerrendarako DataTemplate-a.</returns>
     private DataTemplate AndroidJokoTxantiloiaSortu()
     {
+        // Txartelaren eta testuen koloreak gaiaren baliabideetatik hartzen dira.
         Color txartelaArgia = Kolorea("TxartelaArgia", Colors.DarkSlateGray);
         Color txartela = Kolorea("Txartela", Colors.Black);
         Color ertza = Kolorea("Ertza", Colors.Gray);
@@ -134,6 +161,7 @@ public partial class GaratzaileakBista : ContentView
 
         return new DataTemplate(() =>
         {
+            // Jokoaren azala 52x52 marko biribilduan.
             Image irudia = new()
             {
                 WidthRequest = 52,
@@ -153,6 +181,7 @@ public partial class GaratzaileakBista : ContentView
                 Content = irudia
             };
 
+            // Jokoaren izena eta azpititulua (generoa eta urtea) lerro bakarrean moztuta.
             Label izena = new()
             {
                 FontAttributes = FontAttributes.Bold,
@@ -172,6 +201,7 @@ public partial class GaratzaileakBista : ContentView
             };
             azpititulua.SetBinding(Label.TextProperty, nameof(Bideojokoa.Azpititulua));
 
+            // Izenburua eta azpititulua bertikalki pilatuta, erdian lerrokatuta.
             VerticalStackLayout testuak = new()
             {
                 Spacing = 2,
@@ -179,6 +209,7 @@ public partial class GaratzaileakBista : ContentView
                 Children = { izena, azpititulua }
             };
 
+            // Bi zutabeko antolamendua: ezkerrean azala eta eskuinean (* zabalera) testuak.
             Grid edukia = new()
             {
                 ColumnDefinitions = new ColumnDefinitionCollection
@@ -192,6 +223,7 @@ public partial class GaratzaileakBista : ContentView
             edukia.Add(irudiMarkoa, 0, 0);
             edukia.Add(testuak, 1, 0);
 
+            // Jokoaren txartelaren marko biribildua.
             Border txartelaBidea = new()
             {
                 Padding = 0,
@@ -211,10 +243,16 @@ public partial class GaratzaileakBista : ContentView
         });
     }
 
+    /// <summary>
+    /// Android plataforman soilik aplikatzen ditu marjinak, letra-tamainak,
+    /// zutabe bakarreko saretak eta mugikorreko txantiloiak.
+    /// </summary>
     private void AndroidDiseinuaEzarri()
     {
+        // Mahaigainean (Windows) XAML-eko jatorrizko diseinua mantentzen da.
         if (!DaAndroid) return;
 
+        // Bistaren kanpoko marjinak eta goiburuko testuen tamainak doitu.
         NagusiGrid.Padding = new Thickness(14, 14, 14, 0);
         NagusiGrid.RowSpacing = 10;
 
@@ -231,6 +269,7 @@ public partial class GaratzaileakBista : ContentView
         GaratzaileZerrenda.MaximumHeightRequest = 305;
         GaratzaileZerrenda.ItemTemplate = AndroidGaratzaileTxantiloiaSortu();
 
+        // Xehetasun-txartelaren neurriak pantaila estuetara egokitzen dira.
         XehetasunTxartela.Padding = new Thickness(14, 14);
         XehetasunGrid.ColumnSpacing = 10;
         AvatarMarkoa.WidthRequest = 48;
@@ -243,8 +282,10 @@ public partial class GaratzaileakBista : ContentView
         UrteaEtiketa.FontSize = 13;
         JokoKopuruaEtiketa.FontSize = 13;
 
+        // Ukipen-interakzioari egokitutako argibidea erakusten da Android-en.
         KlikLaguntzaEtiketa.Text = "sakatu: jokoa ireki";
 
+        // Garatutako jokoen sareta zutabe bakarrera pasatzen da Android-en.
         if (JokoZerrenda.ItemsLayout is GridItemsLayout jokoSareta)
         {
             jokoSareta.Span = 1;
@@ -266,10 +307,12 @@ public partial class GaratzaileakBista : ContentView
         GaratzaileZerrenda.ItemsSource = null;
         GaratzaileZerrenda.ItemsSource = DatuMotorra.Garatzaileak;
 
+        // Lehentasuna: parametroan jasotakoa -> aurretik hautatutakoa -> zerrendako lehena.
         Garatzailea? helburua = garatzailea
                                 ?? aukeratutakoGaratzailea
                                 ?? DatuMotorra.Garatzaileak.FirstOrDefault();
 
+        // Hautapena eta xehetasun-panela sinkronizatuta mantentzen dira.
         GaratzaileZerrenda.SelectedItem = helburua;
         XehetasunakEguneratu(helburua);
 
@@ -288,8 +331,10 @@ public partial class GaratzaileakBista : ContentView
     /// <param name="e">Gertaeraren datuak (ez dira erabiltzen).</param>
     private void JokoZerrenda_TamainaAldatuta(object igorlea, EventArgs e)
     {
+        // Zerrendak benetako zabalera baliozkoa duenean soilik kalkulatzen da zutabe kopurua.
         if (JokoZerrenda.Width > 0 && JokoZerrenda.ItemsLayout is GridItemsLayout diseinua)
         {
+            // Android-en beti zutabe bakarra; mahaigainean zabaleraren arabera kalkulatzen da.
             int zutabeak = DaAndroid ? 1 : Math.Max(2, (int)(JokoZerrenda.Width / TxartelZabalera));
             if (diseinua.Span != zutabeak)
             {
@@ -307,8 +352,10 @@ public partial class GaratzaileakBista : ContentView
     /// <param name="e">Gertaeraren datuak (ez dira erabiltzen).</param>
     private void GaratzaileZerrenda_TamainaAldatuta(object igorlea, EventArgs e)
     {
+        // Saretaren zabalera erabilgarria neurtu ondoren egokitzen da zutabe-kopurua.
         if (GaratzaileZerrenda.Width > 0 && GaratzaileZerrenda.ItemsLayout is GridItemsLayout diseinua)
         {
+            // Android-en zutabe bakarra erabiltzen da; mahaigainean zabaleraren arabera doituta.
             int zutabeak = DaAndroid ? 1 : Math.Max(2, (int)(GaratzaileZerrenda.Width / GaratzaileTxartelZabalera));
             if (diseinua.Span != zutabeak)
             {
@@ -324,6 +371,7 @@ public partial class GaratzaileakBista : ContentView
     /// <param name="e">Aukeraketa berria eta aurrekoa.</param>
     private void GaratzaileZerrenda_AukeraketaAldatuta(object igorlea, SelectionChangedEventArgs e)
     {
+        // Hautatutako lehen elementua Garatzailea motakoa bada, xehetasunak eguneratzen dira.
         Garatzailea? garatzailea = e.CurrentSelection.FirstOrDefault() as Garatzailea;
         if (garatzailea == null) return;
 
@@ -340,6 +388,7 @@ public partial class GaratzaileakBista : ContentView
         aukeratutakoGaratzailea = garatzailea;
         if (garatzailea == null) return;
 
+        // Garatzaileak sortutako jokoak eskuratu eta xehetasun-eremu guztiak eguneratzen dira.
         List<Bideojokoa> jokoak = DatuMotorra.JokoakLortu(garatzailea);
 
         AvatarEtiketa.Text = garatzailea.Hasierakoa;
@@ -359,6 +408,7 @@ public partial class GaratzaileakBista : ContentView
     /// <param name="e">Gertaeraren datuak (ez dira erabiltzen).</param>
     private async void Webgunea_Klik(object igorlea, TappedEventArgs e)
     {
+        // Webgunea URI absolutu baliozko gisa parseatu bada bakarrik irekitzen da nabigatzailean.
         if (aukeratutakoGaratzailea != null
             && Uri.TryCreate(aukeratutakoGaratzailea.Webgunea, UriKind.Absolute, out Uri? helbidea))
         {
@@ -374,6 +424,7 @@ public partial class GaratzaileakBista : ContentView
     /// <param name="e">Gertaeraren datuak (ez dira erabiltzen).</param>
     private void Jokoa_KlikBikoitza(object igorlea, TappedEventArgs e)
     {
+        // Sakatutako elementuaren BindingContext-etik jokoa atera eta orri nagusiari jakinarazten zaio.
         if (igorlea is BindableObject elementua && elementua.BindingContext is Bideojokoa jokoa)
         {
             JokoaIrekitzeko?.Invoke(jokoa);

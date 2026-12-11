@@ -7,6 +7,7 @@
 /// </summary>
 public partial class BideojokoakBista : ContentView
 {
+    // Aplikazioa Android plataforman exekutatzen ari den egiaztatzen du.
     private static bool DaAndroid => DeviceInfo.Current.Platform == DevicePlatform.Android;
 
     /// <summary>Garatzailearen ondoko botoia sakatzean jaurtitzen da (jokoaren garatzailea bidaltzen du).</summary>
@@ -68,6 +69,7 @@ public partial class BideojokoakBista : ContentView
     {
         InitializeComponent();
 
+        // Android-erako diseinu-doikuntzak eraikitzean aplikatzen dira.
         AndroidDiseinuaEzarri();
 
         BilaketaMotaHautatzailea.ItemsSource = BilaketaMotak;
@@ -76,6 +78,13 @@ public partial class BideojokoakBista : ContentView
         hasieratuta = true;
     }
 
+    /// <summary>
+    /// Aplikazioaren baliabideetatik kolore bat bilatzen du gakoaren arabera;
+    /// aurkitzen ez bada, lehenetsitako kolorea itzultzen du.
+    /// </summary>
+    /// <param name="gakoa">Baliabide-hiztegiko kolore-gakoa.</param>
+    /// <param name="lehenetsia">Gakoa existitzen ez bada erabiliko den kolorea.</param>
+    /// <returns>Aurkitutako Color objektua edo lehenetsitako kolorea.</returns>
     private static Color Kolorea(string gakoa, Color lehenetsia)
     {
         if (Application.Current != null
@@ -87,8 +96,14 @@ public partial class BideojokoakBista : ContentView
         return lehenetsia;
     }
 
+    /// <summary>
+    /// Android-erako zerrenda-txantiloia sortzen du: ezkerrean 56x56 azala
+    /// eta eskuinean jokoaren izena eta azpititulua.
+    /// </summary>
+    /// <returns>Bideojokoen zerrendarako DataTemplate-a.</returns>
     private DataTemplate AndroidZerrendaTxantiloiaSortu()
     {
+        // Gaiaren koloreak behin lortzen dira txartelen DataTemplate-a eraikitzean.
         Color txartelaArgia = Kolorea("TxartelaArgia", Colors.DarkSlateGray);
         Color txartelaKolorea = Kolorea("Txartela", Colors.Black);
         Color ertzaKolorea = Kolorea("Ertza", Colors.Gray);
@@ -97,6 +112,7 @@ public partial class BideojokoakBista : ContentView
 
         return new DataTemplate(() =>
         {
+            // Jokoaren azala 56x56 marko biribilduan.
             Image irudia = new()
             {
                 WidthRequest = 56,
@@ -116,6 +132,7 @@ public partial class BideojokoakBista : ContentView
                 Content = irudia
             };
 
+            // Izena eta azpititulua lerro bakarrean moztuta, txartelaren altuera kontrolatzeko.
             Label izena = new()
             {
                 FontAttributes = FontAttributes.Bold,
@@ -142,6 +159,7 @@ public partial class BideojokoakBista : ContentView
                 Children = { izena, azpititulua }
             };
 
+            // Bi zutabeko saretak azala eta testuak lerrokatzen ditu txartelaren barruan.
             Grid edukia = new()
             {
                 ColumnDefinitions = new ColumnDefinitionCollection
@@ -167,10 +185,16 @@ public partial class BideojokoakBista : ContentView
         });
     }
 
+    /// <summary>
+    /// Android plataforman soilik aplikatzen ditu marjinak, letra-tamainak,
+    /// txartel nabarmenaren antolamendu bertikala eta zutabe bakarreko zerrenda.
+    /// </summary>
     private void AndroidDiseinuaEzarri()
     {
+        // Mahaigainean (Windows) XAML-eko jatorrizko diseinua mantentzen da.
         if (!DaAndroid) return;
 
+        // Goiburuaren eta bilaketa-barren neurriak pantaila estuetara egokitu.
         NagusiGrid.Padding = new Thickness(14, 14, 14, 0);
         NagusiGrid.RowSpacing = 10;
 
@@ -187,6 +211,7 @@ public partial class BideojokoakBista : ContentView
         NabarmenGrid.RowDefinitions.Add(new RowDefinition(GridLength.Auto));
         NabarmenGrid.RowDefinitions.Add(new RowDefinition(new GridLength(175)));
 
+        // 0. errenkadan testuak/botoiak eta 1. errenkadan azal-irudia kokatzen dira.
         Grid.SetColumn(NabarmenTestuAldea, 0);
         Grid.SetRow(NabarmenTestuAldea, 0);
         NabarmenTestuAldea.Padding = new Thickness(16, 14, 16, 14);
@@ -197,6 +222,7 @@ public partial class BideojokoakBista : ContentView
         Grid.SetColumn(AzalaIrudia, 0);
         Grid.SetRow(AzalaIrudia, 1);
 
+        // Jokoen zerrenda zutabe bakarrera pasatzen da Android-en.
         if (JokoZerrenda.ItemsLayout is GridItemsLayout diseinua)
         {
             diseinua.Span = 1;
@@ -233,6 +259,7 @@ public partial class BideojokoakBista : ContentView
                 GeneroaAldatuta?.Invoke(null);
             }
 
+            // Eskatutako jokoa hautatuta geratuko da emaitzetan badago.
             aukeratutakoJokoa = hasierakoJokoa;
         }
 
@@ -280,6 +307,7 @@ public partial class BideojokoakBista : ContentView
     {
         if (JokoZerrenda.Width > 0 && JokoZerrenda.ItemsLayout is GridItemsLayout diseinua)
         {
+            // Android-en beti zutabe bakarra mantentzen da; mahaigainean zabaleraren arabera kalkulatzen da.
             int zutabeak = DaAndroid ? 1 : Math.Max(2, (int)(JokoZerrenda.Width / TxartelZabalera));
 
             // Zutabe kopurua aldatu bada bakarrik eguneratzen da (sareta alferrik ez marrazteko).
@@ -408,6 +436,7 @@ public partial class BideojokoakBista : ContentView
     /// <param name="e">Aukeraketa berria eta aurrekoa.</param>
     private void JokoZerrenda_AukeraketaAldatuta(object igorlea, SelectionChangedEventArgs e)
     {
+        // Hautatutako lehen jokoa baliozkoa bada, erreferentzia eta xehetasunak eguneratzen dira.
         Bideojokoa? berria = e.CurrentSelection.FirstOrDefault() as Bideojokoa;
         if (berria == null) return;
 
@@ -424,6 +453,7 @@ public partial class BideojokoakBista : ContentView
         NabarmenTxartela.IsVisible = jokoa != null;
         if (jokoa == null) return;
 
+        // Azal-irudia eta oinarrizko datu guztiak txartel nabarmenean kargatzen dira.
         AzalaIrudia.Source = string.IsNullOrWhiteSpace(jokoa.Azala) ? null : ImageSource.FromFile(jokoa.Azala);
         NabarmenGeneroa.Text = jokoa.Argitaratuta ? jokoa.Generoa.ToUpper() : $"{jokoa.Generoa.ToUpper()}  ·  LASTER";
         IzenaEtiketa.Text = jokoa.Izena;
@@ -446,6 +476,7 @@ public partial class BideojokoakBista : ContentView
     private void GaratzaileaBotoia_Klik(object igorlea, EventArgs e)
     {
         if (aukeratutakoJokoa == null) return;
+        // Orri nagusiari jakinarazten zaio aukeratutako jokoaren garatzailea ireki dezan.
         GaratzaileaIrekitzeko?.Invoke(aukeratutakoJokoa.Garatzailea);
     }
 
@@ -457,6 +488,7 @@ public partial class BideojokoakBista : ContentView
     private void EditatuBotoia_Klik(object igorlea, EventArgs e)
     {
         if (aukeratutakoJokoa == null) return;
+        // Edizio-formularioa irekitzeko eskaera bidaltzen da uneko jokoarekin.
         Editatzeko?.Invoke(aukeratutakoJokoa);
     }
 
@@ -469,6 +501,7 @@ public partial class BideojokoakBista : ContentView
     private void EzabatuBotoia_Klik(object igorlea, EventArgs e)
     {
         if (aukeratutakoJokoa == null) return;
+        // Ezabaketa-fluxua orri nagusian kudeatzen da baieztapen-elkarrizketarekin.
         Ezabatzeko?.Invoke(aukeratutakoJokoa);
     }
 }

@@ -9,6 +9,7 @@ namespace BideojokoenBilduma;
 /// </summary>
 public partial class BideojokoFormularioBista : ContentView
 {
+    // Aplikazioa Android plataforman exekutatzen ari den egiaztatzen du.
     private static bool DaAndroid => DeviceInfo.Current.Platform == DevicePlatform.Android;
 
     /// <summary>Jokoa gordetzean jaurtitzen da (gordetako jokoa bidaltzen du).</summary>
@@ -32,21 +33,29 @@ public partial class BideojokoFormularioBista : ContentView
     public BideojokoFormularioBista()
     {
         InitializeComponent();
+        // Android-erako egokitzapenak hasieran aplikatzen dira hautatzaileak bete aurretik.
         AndroidDiseinuaEzarri();
         GeneroaHautatzailea.ItemsSource = DatuMotorra.Generoak;
         GaratzaileaHautatzailea.ItemsSource = DatuMotorra.Garatzaileak;
     }
 
+    /// <summary>
+    /// Android plataforman soilik aplikatzen ditu marjinak, letra-tamaina, azalaren neurriak
+    /// eta prezio/puntuazio blokeen antolamendu bertikala.
+    /// </summary>
     private void AndroidDiseinuaEzarri()
     {
+        // Mahaigainean (Windows) XAML-eko jatorrizko diseinua mantentzen da.
         if (!DaAndroid) return;
 
+        // Formularioaren kanpoko marjinak, tartea eta izenburuaren tamaina egokitu.
         FormularioEdukiLayout.Padding = new Thickness(14, 14, 14, 22);
         FormularioEdukiLayout.Spacing = 12;
         FormularioTitulua.FontSize = 22;
         FormularioTitulua.MaxLines = 1;
         FormularioTitulua.LineBreakMode = LineBreakMode.TailTruncation;
 
+        // Azalaren zutabearen zabalera eta markoaren altuera doitu mugikorrerako.
         AzalaGrid.ColumnDefinitions[0].Width = new GridLength(92);
         AzalaGrid.ColumnSpacing = 12;
         AzalaMarkoa.HeightRequest = 128;
@@ -60,6 +69,7 @@ public partial class BideojokoFormularioBista : ContentView
         PrezioPuntuazioGrid.RowDefinitions.Add(new RowDefinition(GridLength.Auto));
         PrezioPuntuazioGrid.RowSpacing = 12;
 
+        // Prezioaren aldea lehen errenkadan eta puntuazioaren aldea bigarrenean kokatzen dira.
         Grid.SetColumn(PrezioaAldea, 0);
         Grid.SetRow(PrezioaAldea, 0);
 
@@ -144,6 +154,7 @@ public partial class BideojokoFormularioBista : ContentView
     /// <param name="e">Gertaeraren datuak (ez dira erabiltzen).</param>
     private void Eremua_Aldatu(object igorlea, EventArgs e)
     {
+        // Eremu bat aldatzean, leku-testuak eta data-mendeko egoerak eguneratzen dira balidatu aurretik.
         LekuTestuakEguneratu();
         PrezioEgoeraEguneratu();
         PuntuazioEgoeraEguneratu();
@@ -283,6 +294,7 @@ public partial class BideojokoFormularioBista : ContentView
     /// <param name="e">Kontrol-laukiaren egoera berria.</param>
     private void Plataforma_Aldatu(object igorlea, CheckedChangedEventArgs e)
     {
+        // Aukeraren egoera eguneratu ondoren, gutxienez plataforma bat badagoela balidatzen da.
         if (igorlea is CheckBox laukia && laukia.BindingContext is PlataformaAukera aukera)
         {
             aukera.Aukeratuta = e.Value;
@@ -375,6 +387,7 @@ public partial class BideojokoFormularioBista : ContentView
     {
         if (!Balidatu()) return;
 
+        // Prezio eta puntuazio balioak irakurtzen dira gorde aurretik.
         bool prezioaZehaztuGabe = PrezioZehaztuGabeLaukia.IsChecked;
         bool puntuazioaZehaztuGabe = PuntuazioZehaztuGabeLaukia.IsChecked;
         ZenbakiaIrakurri(PrezioaSarrera.Text, out double prezioa);
@@ -395,6 +408,7 @@ public partial class BideojokoFormularioBista : ContentView
         // Puntuazioa zehaztu gabe badago, 0 gordetzen da (ez da erabiltzen).
         jokoa.PuntuazioaZehaztuGabe = puntuazioaZehaztuGabe;
         jokoa.Puntuazioa = puntuazioaZehaztuGabe ? 0 : puntuazioa;
+        // Aukeratutako plataformen izenak bakarrik gordetzen dira zerrendan.
         jokoa.Plataformak = plataformaAukerak
             .Where(a => a.Aukeratuta)
             .Select(a => a.Izena)
@@ -412,6 +426,7 @@ public partial class BideojokoFormularioBista : ContentView
             ErroreEtiketa.Text = "Jokoa gorde da, baina ezin izan da fitxategian idatzi.";
         }
 
+        // Orri nagusiari abisatzen zaio gordetako jokoa ireki dezan.
         Gordeta?.Invoke(jokoa);
     }
 
@@ -422,6 +437,7 @@ public partial class BideojokoFormularioBista : ContentView
     /// <param name="e">Gertaeraren datuak (ez dira erabiltzen).</param>
     private void UtziBotoia_Klik(object igorlea, EventArgs e)
     {
+        // Ez da ezer gordetzen; orri nagusiak erabakitzen du nora itzuli.
         Utzita?.Invoke();
     }
 }

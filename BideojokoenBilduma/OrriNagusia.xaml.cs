@@ -8,6 +8,7 @@
 /// </summary>
 public partial class OrriNagusia : ContentPage
 {
+    // Aplikazioa Android plataforman ari den egiaztatzen duen propietate laguntzailea.
     private static bool DaAndroid => DeviceInfo.Current.Platform == DevicePlatform.Android;
 
     /// <summary>Ezkerreko menuaren zabalera zabalduta dagoenean (ikonoak eta testua).</summary>
@@ -72,8 +73,14 @@ public partial class OrriNagusia : ContentPage
         BildumaErakutsi();
     }
 
+    /// <summary>
+    /// Ezkerreko menuaren egoera (zabalduta edo uzkurtuta) eguneratzen du eta, Android-en,
+    /// itxiera-geruza eta edukiaren ikusgarritasuna kudeatzen ditu.
+    /// </summary>
+    /// <param name="zabalduta">True menua zabalduta egoteko; false ikonoekin uzkurtzeko.</param>
     private void MenuEgoeraEguneratu(bool zabalduta)
     {
+        // Egoera ez bada aldatu, ez da berriro aplikatzen.
         if (menuaZabalduta == zabalduta) return;
         menuaZabalduta = zabalduta;
 
@@ -95,6 +102,7 @@ public partial class OrriNagusia : ContentPage
             sareta.ColumnDefinitions[1].Width = zabalduta ? GridLength.Star : new GridLength(0);
         }
 
+        // Android-en menua zabaltzean atzeko bista ilundu eta ezkutatzen da nahasterik ez sortzeko.
         if (DaAndroid)
         {
             EdukiItxiGeruza.IsVisible = zabalduta;
@@ -109,6 +117,10 @@ public partial class OrriNagusia : ContentPage
         }
     }
 
+    /// <summary>
+    /// Sei bistetako edukien Opacity balioa aldatzen du (0 ezkutatzeko, 1 erakusteko).
+    /// </summary>
+    /// <param name="ezkutatu">True bistak gardentasun osoz ezkutatzeko; false ikusgai uzteko.</param>
     private void BistaEdukiakEzkutatu(bool ezkutatu)
     {
         double opazitatea = ezkutatu ? 0 : 1;
@@ -120,6 +132,9 @@ public partial class OrriNagusia : ContentPage
         PaperontziaBista.Opacity = opazitatea;
     }
 
+    /// <summary>
+    /// Android plataforman menua zabalduta mantentzen du eta itxiera-geruza aktibatuta dagoela ziurtatzen du.
+    /// </summary>
     private void AndroidMenuaZabaldutaJarri()
     {
         if (!DaAndroid) return;
@@ -137,6 +152,11 @@ public partial class OrriNagusia : ContentPage
         MenuEgoeraEguneratu(true);
     }
 
+    /// <summary>
+    /// Android-en eduki-eremuko itxiera-geruza sakatzean, alboko menua uzkurtzen du.
+    /// </summary>
+    /// <param name="igorlea">Sakatutako geruza.</param>
+    /// <param name="e">Gertaeraren datuak (ez dira erabiltzen).</param>
     private void EdukiItxiGeruza_Sakatuta(object igorlea, TappedEventArgs e)
     {
         if (!DaAndroid) return;
@@ -155,6 +175,7 @@ public partial class OrriNagusia : ContentPage
     {
         if (Width <= 0) return;
 
+        // Android-en hasierako egoera uzkurtuta ezartzen da behin bakarrik; gero erabiltzaileak kudeatzen du.
         if (DaAndroid)
         {
             if (menuaZabalduta == null)
@@ -283,6 +304,7 @@ public partial class OrriNagusia : ContentPage
         GaratzaileFormularioBista.IsVisible = bista == GaratzaileFormularioBista;
         PaperontziaBista.IsVisible = bista == PaperontziaBista;
 
+        // Menua zabalduta badago Android-en, bista berriaren edukia ere ezkutatuta mantentzen da.
         BistaEdukiakEzkutatu(DaAndroid && menuaZabalduta == true);
 
         JokoKopuruaEtiketa.Text = $"{DatuMotorra.Bideojokoak.Count} joko · {DatuMotorra.Garatzaileak.Count} garatzaile";

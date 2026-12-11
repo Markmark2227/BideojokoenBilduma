@@ -6,6 +6,7 @@
 /// </summary>
 public partial class PaperontziaBista : ContentView
 {
+    // Unibertsalki egiaztatzen du aplikazioa Android plataforman ari den exekutatzen.
     private static bool DaAndroid => DeviceInfo.Current.Platform == DevicePlatform.Android;
 
     /// <summary>Joko bat berreskuratzean jaurtitzen da (berreskuratutako jokoa bidaltzen du).</summary>
@@ -20,9 +21,17 @@ public partial class PaperontziaBista : ContentView
     public PaperontziaBista()
     {
         InitializeComponent();
+        // Android-en pantaila estuagoetara egokitzeko doikuntzak eraikitzean aplikatzen dira.
         AndroidDiseinuaEzarri();
     }
 
+    /// <summary>
+    /// Aplikazioaren baliabideetatik kolore bat bilatzen du gakoaren arabera;
+    /// aurkitzen ez bada, lehenetsitako kolorea itzultzen du.
+    /// </summary>
+    /// <param name="gakoa">Application.Current.Resources barruko kolorearen gakoa.</param>
+    /// <param name="lehenetsia">Gakoa existitzen ez bada erabiliko den kolorea.</param>
+    /// <returns>Aurkitutako Color objektua edo lehenetsitako balioa.</returns>
     private static Color Kolorea(string gakoa, Color lehenetsia)
     {
         if (Application.Current != null
@@ -34,6 +43,12 @@ public partial class PaperontziaBista : ContentView
         return lehenetsia;
     }
 
+    /// <summary>
+    /// Aplikazioaren baliabideetatik Style bat berreskuratzen du gakoaren arabera;
+    /// ez badago edo mota bat ez badator, null itzultzen du.
+    /// </summary>
+    /// <param name="gakoa">Baliabide-hiztegiko estiloaren gakoa.</param>
+    /// <returns>Aurkitutako Style objektua edo null.</returns>
     private static Style? Estiloa(string gakoa)
     {
         if (Application.Current != null
@@ -45,8 +60,14 @@ public partial class PaperontziaBista : ContentView
         return null;
     }
 
+    /// <summary>
+    /// Android-erako errenkada-txantiloia sortzen du: ezkerrean azala karratua,
+    /// erdian izenburua eta azpititulua, eta eskuinean "Berreskuratu" botoia.
+    /// </summary>
+    /// <returns>Paperontziko elementu bakoitzarentzako DataTemplate-a.</returns>
     private DataTemplate AndroidZerrendaTxantiloiaSortu()
     {
+        // Aplikazioaren gaiaren koloreak eta botoi nagusiaren estiloa behin lortzen dira.
         Color txartelaArgia = Kolorea("TxartelaArgia", Colors.DarkSlateGray);
         Color txartela = Kolorea("Txartela", Colors.Black);
         Color ertza = Kolorea("Ertza", Colors.Gray);
@@ -56,6 +77,7 @@ public partial class PaperontziaBista : ContentView
 
         return new DataTemplate(() =>
         {
+            // Jokoaren azala, pixka bat lausotuta (Opacity 0.6) paperontzian dagoela nabaritzeko.
             Image irudia = new()
             {
                 WidthRequest = 60,
@@ -66,6 +88,7 @@ public partial class PaperontziaBista : ContentView
             };
             irudia.SetBinding(Image.SourceProperty, nameof(Bideojokoa.Azala));
 
+            // Izkinak biribiltzeko markoa azalaren inguruan.
             Border irudiMarkoa = new()
             {
                 WidthRequest = 60,
@@ -76,6 +99,7 @@ public partial class PaperontziaBista : ContentView
                 Content = irudia
             };
 
+            // Jokoaren izena lerro bakarrean moztuta, mugikorrean errenkada garbi mantentzeko.
             Label izena = new()
             {
                 FontAttributes = FontAttributes.Bold,
@@ -86,6 +110,7 @@ public partial class PaperontziaBista : ContentView
             };
             izena.SetBinding(Label.TextProperty, nameof(Bideojokoa.Izena));
 
+            // Azpititulua (generoa eta urtea) lerro bakarrean.
             Label azpititulua = new()
             {
                 FontSize = 12,
@@ -102,6 +127,7 @@ public partial class PaperontziaBista : ContentView
                 Children = { izena, azpititulua }
             };
 
+            // Berreskuratzeko botoia errenkadaren eskuinean; "." binding-ak uneko Bideojokoa pasatzen dio.
             Button berreskuratuBotoia = new()
             {
                 Text = "Berreskuratu",
@@ -118,6 +144,7 @@ public partial class PaperontziaBista : ContentView
             berreskuratuBotoia.SetBinding(BindableObject.BindingContextProperty, ".");
             berreskuratuBotoia.Clicked += BerreskuratuBotoia_Klik;
 
+            // Hiru zutabeko antolamendua: [azala] [testuak (*)] [botoia].
             Grid edukia = new()
             {
                 ColumnDefinitions = new ColumnDefinitionCollection
@@ -146,14 +173,20 @@ public partial class PaperontziaBista : ContentView
         });
     }
 
+    /// <summary>
+    /// Android plataforman soilik exekutatzen da: marjinak, izenburuaren tamaina,
+    /// zutabe bakarreko sareta eta mugikorreko txantiloia ezartzen ditu.
+    /// </summary>
     private void AndroidDiseinuaEzarri()
     {
+        // Mahaigainean (Windows) XAML-eko jatorrizko diseinua ukitu gabe uzten da.
         if (!DaAndroid) return;
 
         NagusiGrid.Padding = new Thickness(14, 14, 14, 0);
         NagusiGrid.RowSpacing = 10;
         IzenburuEtiketa.FontSize = 24;
 
+        // Zerrenda zutabe bakarrera pasatzen da mugikorreko txartelak estuegi ez geratzeko.
         if (JokoZerrenda.ItemsLayout is GridItemsLayout diseinua)
         {
             diseinua.Span = 1;
@@ -173,6 +206,7 @@ public partial class PaperontziaBista : ContentView
         List<Bideojokoa> jokoak = DatuMotorra.Paperontzia.ToList();
         JokoZerrenda.ItemsSource = jokoak;
 
+        // Singularra eta plurala bereizten dira testu naturalean.
         JokoKopuruaEtiketa.Text = jokoak.Count == 1
             ? "Joko 1 paperontzian"
             : $"{jokoak.Count} joko paperontzian";
@@ -205,6 +239,7 @@ public partial class PaperontziaBista : ContentView
     {
         if (JokoZerrenda.Width > 0 && JokoZerrenda.ItemsLayout is GridItemsLayout diseinua)
         {
+            // Android-en beti zutabe bakarra mantentzen da; mahaigainean zabaleraren arabera kalkulatzen da.
             int zutabeak = DaAndroid ? 1 : Math.Max(2, (int)(JokoZerrenda.Width / TxartelZabalera));
 
             // Zutabe kopurua aldatu bada bakarrik eguneratzen da (sareta alferrik ez marrazteko).

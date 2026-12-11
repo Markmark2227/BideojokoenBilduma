@@ -51,6 +51,7 @@ public partial class GaratzaileFormularioBista : ContentView
     /// <param name="e">Testu zaharra eta berria.</param>
     private void Eremua_Aldatu(object igorlea, TextChangedEventArgs e)
     {
+        // Aldaketa bakoitzean txartelaren aurrebista eta botoiaren egoera eguneratzen dira.
         AurrebistaEguneratu();
         Balidatu();
     }
@@ -64,6 +65,7 @@ public partial class GaratzaileFormularioBista : ContentView
         string izena = (IzenaSarrera.Text ?? "").Trim();
         string herrialdea = (HerrialdeaSarrera.Text ?? "").Trim();
 
+        // Izenik ez badago, "?" jarri eta lehenetsitako testuak erakusten dira.
         AvatarAurrebista.Text = izena.Length > 0 ? izena.Substring(0, 1).ToUpper() : "?";
         IzenaAurrebista.Text = izena.Length > 0 ? izena : "Garatzailearen izena";
         HerrialdeaAurrebista.Text = herrialdea.Length > 0 ? herrialdea : "Herrialdea";
@@ -121,6 +123,7 @@ public partial class GaratzaileFormularioBista : ContentView
             mezua = "Webguneak http:// edo https:// helbide osoa izan behar du.";
         }
 
+        // Errore-mezurik ez badago (mezua == ""), formularioa baliozkoa da eta Gorde gaitzen da.
         bool zuzena = mezua == "";
         ErroreEtiketa.Text = mezua;
         GordeBotoia.IsEnabled = zuzena;
@@ -135,8 +138,10 @@ public partial class GaratzaileFormularioBista : ContentView
     /// <param name="e">Gertaeraren datuak (ez dira erabiltzen).</param>
     private void GordeBotoia_Klik(object igorlea, EventArgs e)
     {
+        // Azken egiaztapena gorde aurretik, balidazioa saihestu ez dadin.
         if (!Balidatu()) return;
 
+        // Balioak garbituta (Trim) hartzen dira Garatzailea objektu berria osatzeko.
         Garatzailea garatzailea = new()
         {
             Izena = IzenaSarrera.Text.Trim(),
@@ -153,6 +158,7 @@ public partial class GaratzaileFormularioBista : ContentView
             ErroreEtiketa.Text = "Garatzailea sortu da, baina ezin izan da fitxategian gorde.";
         }
 
+        // Orri nagusiari jakinarazten zaio sortutako garatzailearekin bista eguneratzeko.
         Gordeta?.Invoke(garatzailea);
     }
 
